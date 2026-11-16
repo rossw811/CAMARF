@@ -111,6 +111,19 @@ def main():
         analysis._eg_worker = orig
     check("9. crash rule: a failed (non-overlap) test enters with p = 1.0", crashed == [1.0, 1.0], str(crashed))
 
+    # 2026-11-16: fit2 was never exercised here; the first real A2 run crashed in it (G.kurt = pandas' kurtosis method)
+    import pandas as pd
+    G = pd.DataFrame([{"phi": ph, "eta": et, "dof": df, "acf_s": 0.01 * i, "acf_l": 0.002 * i, "kurt": 1.0 + i}
+                      for i, (ph, et, df) in enumerate([(m.PHIS[0], m.ETAS[0], m.DOFS[0]),
+                                                        (m.PHIS[1], m.ETAS[1], m.DOFS[1]),
+                                                        (m.PHIS[-1], m.ETAS[-1], m.DOFS[-1])])])
+    try:
+        f2 = m.fit2(G, (0.0105, 0.0021, 2.1))
+        ok10 = f2["phi"] == m.PHIS[1] and f2["fit_kurt"] == 2.0 and not f2["on_grid_edge"]
+    except Exception as e:
+        f2, ok10 = repr(e), False
+    check("10. fit2 picks the nearest grid row by the three moments (kurt read as a column)", ok10, str(f2))
+
     print(f"\n{passed}/{passed + failed} checks passed")
     sys.exit(1 if failed else 0)
 

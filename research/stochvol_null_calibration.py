@@ -284,12 +284,13 @@ def grid_moments2(rng, n_paths: int = 30, n: int = 4000) -> pd.DataFrame:
 
 def fit2(G: pd.DataFrame, target: tuple) -> dict:
     """Nearest grid point: relative squared distance, short and long ACF weighted 2, kurtosis 1."""
+    # 2026-11-16: "kurt" by item, never attribute -- G.kurt / r.kurt are pandas' kurtosis METHOD (first real run crashed)
     s, l, k = target
-    d = (2 * ((G.acf_s - s) / max(abs(s), 1e-3)) ** 2 + 2 * ((G.acf_l - l) / max(abs(l), 1e-2)) ** 2
-         + ((G.kurt - k) / max(abs(k), 1.0)) ** 2)
+    d = (2 * ((G["acf_s"] - s) / max(abs(s), 1e-3)) ** 2 + 2 * ((G["acf_l"] - l) / max(abs(l), 1e-2)) ** 2
+         + ((G["kurt"] - k) / max(abs(k), 1.0)) ** 2)
     r = G.loc[d.idxmin()]
-    return {"phi": float(r.phi), "eta": float(r.eta), "dof": float(r.dof), "fit_acf_s": float(r.acf_s),
-            "fit_acf_l": float(r.acf_l), "fit_kurt": float(r.kurt), "fit_dist": float(d.min()),
+    return {"phi": float(r["phi"]), "eta": float(r["eta"]), "dof": float(r["dof"]), "fit_acf_s": float(r["acf_s"]),
+            "fit_acf_l": float(r["acf_l"]), "fit_kurt": float(r["kurt"]), "fit_dist": float(d.min()),
             "on_grid_edge": bool(r.phi in (PHIS[0], PHIS[-1]) or r.eta in (ETAS[0], ETAS[-1]) or r.dof in (DOFS[0], DOFS[-1]))}
 
 
