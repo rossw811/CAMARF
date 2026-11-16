@@ -31497,3 +31497,31 @@ check and the crash branch.
   0.043/0.013/13.5 (phi 0.998, eta 0.02, dof 3.5). Verify 11/11 (check 11: a vol regime shift inflates full-history
   kurtosis 4.14 but not the per-window median 0.007). Relaunched 2026-11-16 alongside E1 seed 4 discovery: memory rule
   ">= 10 GB available" relaxed on measurement -- A2 is 1-2.5 GB (chunked), coexisted an hour with E1's peak, 40 GB swap free.
+- **A2 result** (2026-11-16 13:34; output/research/stochvol_null_rates_a2.parquet, log
+  logs/latest/latest_run_stochvol_a2_20261116.log): 10 deciles x 2 arms x 100,000 EG tests (50,000 pairs x 2 directions),
+  2,520-bar windows, no cointegration built in. All marginal fits interior (fit dist 0.01-0.24); pair dependence: sim
+  corr(r) 0.45-0.55 vs real 0.437 (overshoots), corr|r| 0.26-0.37 vs real 0.368; shared loading c = 0.9 (its grid top)
+  in 9/10 deciles, 0.8 in one -- the shared-vs-independent contrast is bounded by that edge.
+
+  | decile (by |r| ACF) | target acf_s / kurt | EG p<2e-5 shared / indep (n) | x nominal | P2 AIC / Schwert size at 5% (shared) |
+  |---|---|---|---|---|
+  | 0 | 0.048 / 14.7 | 17 / 19 | 9 / 10 | 0.068 / 0.050 |
+  | 1 | 0.063 / 5.7 | 12 / 9 | 6 / 5 | 0.064 / 0.054 |
+  | 2 | 0.076 / 9.6 | 18 / 19 | 9 / 10 | 0.060 / 0.050 |
+  | 3 | 0.084 / 8.6 | 66 / 64 | 33 / 32 | 0.062 / 0.052 |
+  | 4 | 0.095 / 8.4 | 50 / 28 | 25 / 14 | 0.069 / 0.055 |
+  | 5 | 0.107 / 10.7 | 56 / 63 | 28 / 32 | 0.065 / 0.051 |
+  | 6 | 0.130 / 13.5 | 195 / 188 | 98 / 94 | 0.069 / 0.057 |
+  | 7 | 0.158 / 13.2 | 156 / 168 | 78 / 84 | 0.069 / 0.058 |
+  | 8 | 0.192 / 13.5 | 344 / 332 | 172 / 166 | 0.079 / 0.064 |
+  | 9 | 0.266 / 12.4 | 775 / 610 | 388 / 305 | 0.087 / 0.073 |
+
+  Pooled (deciles equally weighted) x nominal: shared 8.9 / 30.8 / 84.5 at 1e-3 / 1e-4 / 2e-5; independent 7.4 / 26.3 /
+  75.0. Readings: (1) EG oversize at strict thresholds rises steeply and near-monotonically with |r| clustering -- the
+  mechanism (volatility clustering, not cointegration) is confirmed on a model with no zero-return artefact. (2) A2's
+  pooled oversize at 2e-5 (75-85x) is LARGER than the E1 placebo's measured US rate (11-18x): this parametric null is
+  more pessimistic than the real-data placebo, so it bounds rather than replaces the placebo calibration. Decile
+  weighting is equal, not the candidate pool's own mix -- a candidate-weighted figure would differ. (3) A shared vol
+  factor adds little except in the top decile (775 vs 610, ~4 SE) and decile 4 (50 vs 28). (4) P2 lag rules on this
+  null: AIC 6.0-8.7% at nominal 5%, Schwert 4.6-7.3%; both grow with clustering (consistent with the P2 three-arm study).
+  NOT independently reviewed yet.
