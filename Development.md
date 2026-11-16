@@ -31457,3 +31457,29 @@ check and the crash branch.
 - Design B verify 4/4 (check 4 rewritten to test the declared rule: noisy better 0.97 / ratio 12.2 -> fires; clean 0.62 /
   ratio 1.00 -> does not). B real run started 21:1x on CachyOS (log logs/latest/latest_run_arma_half_life_pools_20261115.log;
   k2 all 69 + k1 seeded 80).
+
+### Session 2026-11-16: B real run (failed, fixed, rerun) -- ARMA does NOT beat AR(1) by the declared rule; P2 null done
+- **B first run failed (my bug):** capture_pair read `built[1].get("half_life_rolling", [])`; the key is
+  `half_life_rolling_series`, so `.get` returned [] and the reproduction check raised IndexError on all 149 pairs; `_one`
+  caught each error and main() crashed on an empty concat before printing them. Reproduce: PEP/PG old code -> "index 125 is
+  out of bounds for axis 0 with size 0"; new -> 132 windows, recorded inputs used, rebuild = A8 file. Fix: direct key
+  access (a missing key raises), errors printed before the concat, explicit exit if no pair yields windows. Verify 4/4.
+  Commit 44fa603a. Rerun log: logs/latest/latest_run_arma_half_life_pools_20261116.log.
+- **B result** (output/research/arma_half_life_pools_summary.parquet, _windows.parquet): errors 0; 145/149 pairs yield
+  windows (4 have none in the trading era); recorded inputs = the ones production used 145/145; rebuild reproduces the A8
+  file's half_life_rolling 145/145.
+
+  | pool | windows | evaluable | median AR(1) | median ARMA | median realised | median ARMA/AR(1) | ARMA better share | med abs log err AR(1) / ARMA |
+  |---|---|---|---|---|---|---|---|---|
+  | k1 (80 seeded, 77 with windows) | 5,784 | 5,620 | 32.3 | 36.9 | 22.4 | 0.999 | 0.614 | 0.656 / 0.717 |
+  | k2 (all 69, 68 with windows) | 5,927 | 5,768 | 32.1 | 36.4 | 21.9 | 0.999 | 0.616 | 0.644 / 0.712 |
+
+  Declared rule (better share >= 0.6 AND median ratio outside [0.8, 1.25]): **not met in either pool** -- the median
+  ARMA/AR(1) ratio is 1.00, so the time-stop arm on ARMA half-lives is NOT proposed; B is descriptive. Disclosed detail:
+  ARMA is closer in ~61% of windows, yet its median absolute log error is LARGER (0.71 vs 0.65): it wins small and loses
+  big. Both estimates run long against the realised next-window decay (~32-37 vs ~22 bars), which bears on time-stop
+  calibration and is noted for the edge-accounting work, not acted on here.
+- **P2 null distribution complete** (199 placebo rebuilds, output/research/p2_placebo_null_distribution.parquet): gated
+  AIC confirmed-pair count median 2, 95th pct 5, max 8; gated Schwert median 1, 95th 4; kept AIC median 10, 95th 17. On
+  the CURRENT family; reruns after the post-E1 install of the six fetched legs.
+- E1 v2c seed 3 (20261026): discovery done 2026-11-16 08:09 (~11.6 h), adapter stage started. A2 still waiting on memory.
