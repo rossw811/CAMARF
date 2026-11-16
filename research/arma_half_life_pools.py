@@ -82,7 +82,9 @@ def capture_pair(a: str, b: str, eligible_from) -> dict:
         restore()
     if "la" not in rec:
         raise RuntimeError("rolling half-life was not called")
-    rec["built_hl"] = np.asarray(built[1].get("half_life_rolling", []), float)
+    # 2026-11-16: was built[1].get("half_life_rolling", []) -- the key is "half_life_rolling_series" (analysis.py
+    # _build_pair_result); .get returned [] and the reproduction check raised IndexError on all 149 pairs (first real run).
+    rec["built_hl"] = np.asarray(built[1]["half_life_rolling_series"], float)
     disk = os.path.join(ad._RESULTS_DIR, ad._tf_dir("1D"), f"spread_series_{a}_{b}.parquet")
     rec["disk_hl"] = (pd.read_parquet(disk, columns=["half_life_rolling"])["half_life_rolling"].to_numpy(float)
                       if os.path.exists(disk) else None)
@@ -198,9 +200,11 @@ def main():
                 Ws.append(W)
             if (i + 1) % 20 == 0:
                 print(f"  {i + 1}/{len(tasks)} pairs", flush=True)
+    print(f"errors {len(errs)}: {errs[:5]}", flush=True)
+    if not Ws:
+        raise SystemExit("no pair produced windows -- see errors above")
     W = pd.concat(Ws, ignore_index=True)
     W.to_parquet(os.path.join(OUT, "arma_half_life_pools_windows.parquet"))
-    print(f"errors {len(errs)}: {errs[:5]}")
     g = W.groupby(["symbol_a", "symbol_b"])[["recorded_is_used", "reproduces_a8_file"]].first()
     print("pairs: recorded inputs are the ones used", g.recorded_is_used.value_counts().to_dict(),
           "| rebuild reproduces the A8 file's half_life_rolling", g.reproduces_a8_file.value_counts().to_dict())
