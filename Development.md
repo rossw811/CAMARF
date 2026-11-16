@@ -31483,3 +31483,17 @@ check and the crash branch.
   AIC confirmed-pair count median 2, 95th pct 5, max 8; gated Schwert median 1, 95th 4; kept AIC median 10, 95th 17. On
   the CURRENT family; reruns after the post-E1 install of the six fetched legs.
 - E1 v2c seed 3 (20261026): discovery done 2026-11-16 08:09 (~11.6 h), adapter stage started. A2 still waiting on memory.
+- **A2 run 1 (stopped, superseded):** crashed at once on `G.kurt` / `r.kurt` (pandas' kurtosis method, not the column) --
+  fixed with item access, verify check 10 (fit2) fails on old code / passes on new (commit 25536d15). Relaunched; after 2
+  deciles the fit was inadequate: every fit on the grid edge eta = 0.03, fitted kurtosis 6.2 / 4.5 vs real 13.6 / 15.6
+  (fit dist 0.58-0.60); pair dependence at the loading edge c = 0.9 with sim corr(r) 0.59 vs real 0.44. Interim rates
+  (superseded, logged only): EG p < 2e-5 = 1.7e-4 / 1.1e-4 (~5-9x nominal), shared vs independent vol indistinguishable.
+  Stopped; log kept as logs/latest/latest_run_stochvol_a2_20261116_grid1_stopped.log, grid as stochvol_a2_grid_v1_20261116.
+- **A2 calibration fix (commit 208e76e8):** (1) real targets were full-history moments (median 5,257 bars, up to 22,264)
+  while EG runs on 2,520-bar windows; regime shifts across a long history inflate kurtosis and long-lag |r| ACF. Targets
+  now = median moments over each series' non-overlapping 2,520-bar windows; grid paths 2,520 bars x 60. (2) Grid extended
+  where the fits landed: eta 0-0.3 (adds 0, 0.01, 0.02, 0.04, 0.05), dof 3-30 (adds 3, 3.5, 4), phi up to 0.9995. Fit-only
+  check: all 10 deciles interior, fit dist 0.01-0.24; e.g. decile 0 target acf_s/acf_l/kurt 0.048/0.010/14.7 -> fit
+  0.043/0.013/13.5 (phi 0.998, eta 0.02, dof 3.5). Verify 11/11 (check 11: a vol regime shift inflates full-history
+  kurtosis 4.14 but not the per-window median 0.007). Relaunched 2026-11-16 alongside E1 seed 4 discovery: memory rule
+  ">= 10 GB available" relaxed on measurement -- A2 is 1-2.5 GB (chunked), coexisted an hour with E1's peak, 40 GB swap free.
