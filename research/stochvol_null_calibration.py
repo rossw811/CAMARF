@@ -206,9 +206,13 @@ def real_targets(src: str, n: int = N_SERIES, seed: int = 20261113) -> pd.DataFr
 # =====================================================================================================================
 LONG_LAGS = (240, 261)
 CHUNK = 5000
-PHIS = (0.95, 0.98, 0.99, 0.995, 0.998, 0.999)
-ETAS = (0.03, 0.06, 0.1, 0.15, 0.2, 0.3)
-DOFS = (4.5, 5.0, 6.0, 8.0, 12.0, 30.0)
+# 2026-11-16: first real run (deciles 0-1) fitted on the grid edge eta = 0.03 with kurtosis 4.5-6.2 vs real 13.6-15.6:
+# real |r| clustering is low (lag-1 ACF 0.06-0.08) while kurtosis is high, which this model reaches only through fat
+# shocks, not vol-of-vol. Grid extended at the edges the fits hit: eta down to 0.0 (iid-t limit), dof down to 3.0.
+# Second pass (same day): fits at phi 0.999 (edge) and between eta 0.03 / 0.06 -> phi 0.9995, eta 0.04 / 0.05 added.
+PHIS = (0.95, 0.98, 0.99, 0.995, 0.998, 0.999, 0.9995)
+ETAS = (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.1, 0.15, 0.2, 0.3)
+DOFS = (3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 8.0, 12.0, 30.0)
 LOADINGS = (0.0, 0.2, 0.4, 0.6, 0.8, 0.9)
 RHOS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
 
@@ -270,7 +274,20 @@ def logsv_pairs(n_pairs: int, n: int, p: dict, c: float, rho: float, rng) -> tup
     return np.cumsum(ra, axis=0), np.cumsum(rb, axis=0)
 
 
-def grid_moments2(rng, n_paths: int = 30, n: int = 4000) -> pd.DataFrame:
+def window_moments(r: np.ndarray, w: int = DISC_BARS) -> tuple:
+    """Median moments2 over the series' non-overlapping w-bar windows (taken from the end). 2026-11-16: targets were
+    full-history moments (median 5,257 bars, up to 22,264) while EG runs on 2,520-bar windows -- regime shifts across a
+    long history inflate kurtosis and long-lag |r| ACF beyond what one test window carries."""
+    r = np.asarray(r, float)
+    r = r[np.isfinite(r)]
+    k = r.size // w
+    if k == 0:
+        return (np.nan,) * 3
+    m = np.array([moments2(r[r.size - (i + 1) * w: r.size - i * w]) for i in range(k)])
+    return tuple(float(x) for x in np.nanmedian(m, axis=0))
+
+
+def grid_moments2(rng, n_paths: int = 60, n: int = DISC_BARS + 1) -> pd.DataFrame:
     rows = []
     for phi in PHIS:
         for eta in ETAS:
@@ -325,7 +342,7 @@ def real_targets2(src: str, n: int = N_SERIES, seed: int = 20261113) -> pd.DataF
     for l in labs:
         r = _log_price(parquet_io.read_parquet(os.path.join(src, f"{l}_1D.parquet"))).diff().dropna().to_numpy()
         if len(r) >= MIN_RETURNS:
-            s, lg, k = moments2(r)
+            s, lg, k = window_moments(r)
             rows.append({"label": l, "n": len(r), "acf_s": s, "acf_l": lg, "kurt": k})
         if len(rows) >= n:
             break

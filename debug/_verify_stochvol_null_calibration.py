@@ -124,6 +124,15 @@ def main():
         f2, ok10 = repr(e), False
     check("10. fit2 picks the nearest grid row by the three moments (kurt read as a column)", ok10, str(f2))
 
+    # 2026-11-16: targets now per 2,520-bar window (the EG test length), not full history
+    w = m.DISC_BARS
+    rs = np.concatenate([rng.normal(0, 1, 2 * w), rng.normal(0, 4, w)])     # windows (from the end) are each one regime
+    full_k = m.moments2(rs)[2]
+    wk = m.window_moments(rs)
+    check("11. window_moments: a vol regime shift inflates full-history kurtosis, not the per-window median",
+          full_k > 3.0 and abs(wk[2]) < 0.3 and abs(wk[0]) < 0.03,
+          f"full kurt {full_k:.2f}; window median acf_s/acf_l/kurt {np.round(wk, 3)}")
+
     print(f"\n{passed}/{passed + failed} checks passed")
     sys.exit(1 if failed else 0)
 
