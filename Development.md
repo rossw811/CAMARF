@@ -31525,3 +31525,6 @@ check and the crash branch.
   factor adds little except in the top decile (775 vs 610, ~4 SE) and decile 4 (50 vs 28). (4) P2 lag rules on this
   null: AIC 6.0-8.7% at nominal 5%, Schwert 4.6-7.3%; both grow with clustering (consistent with the P2 three-arm study).
   NOT independently reviewed yet.
+- **E1 decision 3 decided (Ross 2026-11-16, took the recommendation):** placebo stays E1's calibration null; A2 reported as
+  mechanism + pessimistic bound (docs/decisions/DECISIONS_2026-11-13_model_real_data.md addendum). Adversarial review of A2
+  approved and dispatched. P2 pre-registration sign-off still OPEN (trading leg undecided; no recommendation made yet).

@@ -50,3 +50,12 @@ acf(1 + h) <= 0.5 * acf(1) (log-interpolated) on the next non-overlapping window
 just before that window). For AR(1) + white noise this equals the latent half-life. Scope fixed now: k2 (all 69 pairs)
 and a seeded random 80 of k1; windows are production's own (captured from SpreadModel.rolling_half_life_hedged during a
 normal rebuild) that END in the trading era (at or after the pair's formation end); decision rule unchanged.
+
+## Addendum 2026-11-16: E1 decision 3 decided (Ross: "ill take your recommendation")
+A2 result (Development.md, commit 2ad21783): on a calibrated log-vol AR(1)-t null with no cointegration, EG oversize at
+p < 2e-5 rises with |r| clustering (5-10x nominal in deciles 0-2, 300-390x in decile 9; pooled, deciles equally weighted,
+75-85x), above the E1 placebo's measured US 11-18x. **Decision: the real-data placebo remains the calibration null for
+E1; A2 is reported as (a) the mechanism -- volatility clustering, not cointegration, drives the strict-threshold
+oversize -- and (b) a more pessimistic parametric bound, not a replacement.** Caveats carried with it: decile-equal
+weighting, shared loading at its grid top (0.9), simulated corr(r) above the real pairs' (0.50 vs 0.44). An independent
+adversarial review of the A2 result was approved and dispatched the same day; its outcome is appended below when done.
