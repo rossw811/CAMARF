@@ -31544,3 +31544,11 @@ check and the crash branch.
   NEW 12/12). Decision outcome unchanged (placebo stays the null), reason replaced -- decisions addendum "Correction".
   Not rerun: a meaningful rerun needs targets from the CANDIDATE population and tail (dispersion) calibration -- a design
   change for Ross. Reviewer ran three small single-process sims on the Surface (scratchpad only).
+- **PAUSED 2026-11-16 ~16:2x (Ross: "Pause said scripts for now. save them").** E1 v2c chain frozen with SIGSTOP (no work
+  lost; state held in RAM, ~33 GB): seed 4 (20261027) mid-discovery (started 09:31, ~9 h in, ~2-3 h left); seeds 1-3
+  complete in ~/CAMARF_e1_runs/v2c_seed2026102{4,5,6}; seed 5 (20261028) not started. Resume:
+  `ssh rw@100.64.64.126 'pkill -CONT -f wrds_deep_history_episodic_scan.py; pkill -CONT -f placebo_discovery_e1.py; pkill -CONT -f _tmp_chain_e1_v2c_20261112.sh'`
+  A REBOOT LOSES THE FROZEN STATE (seed 4 then restarts from its build; the chain script would need relaunching from
+  seed 4). Hourly check cron deleted. Nothing else running (B, A2, P2 null all done). Queued after E1: P2 install
+  (check then install), re-derive P2 family, rerun P2 null. Open for Ross: P2 pre-registration sign-off (trading leg);
+  whether to rerun A2 with candidate-population + tail calibration (recommended: no).

@@ -1,4 +1,13 @@
-## 2026-11-13 (end): PAUSED by Ross -- all CachyOS jobs stopped cleanly; RESUME HERE (Development.md "Session 2026-11-13 (end)")
+## 2026-11-16: PAUSED by Ross -- E1 chain FROZEN (SIGSTOP), not killed; RESUME HERE (Development.md "PAUSED 2026-11-16")
+- Resume E1 (seed 4 mid-discovery, ~2-3 h left; then seed 5): `ssh rw@100.64.64.126 'pkill -CONT -f
+  wrds_deep_history_episodic_scan.py; pkill -CONT -f placebo_discovery_e1.py; pkill -CONT -f _tmp_chain_e1_v2c_20261112.sh'`.
+  A CachyOS reboot loses the frozen state -> relaunch the chain from seed 4. Seeds 1-3 complete.
+- Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
+  withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
+- After E1: P2 install (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check` then `install`), re-derive P2 family,
+  rerun P2 null. Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).
+
+## 2026-11-13 (end): PAUSED by Ross -- all CachyOS jobs stopped cleanly; (superseded by 2026-11-16 above) (Development.md "Session 2026-11-13 (end)")
 - Resume commands are in that Development.md section. Order: (1) relaunch the E1 v2c chain (redoes seed 3; seeds 1-2
   done); (2) resume the P2 null (115/199 saved; skips done draws) -- light, can run beside E1 at nice 10.
 - Design A (stochvol nulls) finished, UNREVIEWED: Heston tail 4-6x nominal (below the v2c placebo's), SABR 19-40x (above
