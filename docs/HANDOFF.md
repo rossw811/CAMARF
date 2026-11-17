@@ -1,7 +1,7 @@
-## 2026-11-16: E1 chain RUNNING again (relaunched 19:23, seed 4 from build; seeds 1-3 done) -- Development.md "RESUMED 2026-11-16"
+## 2026-11-17: E1 CLOSED by Ross (13:32; seed 5 killed ~6.5 h into discovery); seeds 1-4 done -- Development.md "CLOSED 2026-11-17"
 - Resume E1: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips
-  the complete seeds 1-3 and restarts seed 4 from build (its ~9 h of discovery were discarded by the close), then seed 5.
-  CachyOS idle; all scripts committed.
+  seeds 1-4 and restarts seed 5 from build. CachyOS idle; all scripts committed.
+  Seed 4 result: guard OK, recovery 0.29, inside the seed 1-3 range.
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
 - After E1: P2 install (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check` then `install`), re-derive P2 family,

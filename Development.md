@@ -31561,3 +31561,21 @@ check and the crash branch.
   main 8ac06970 differs from seed 3's 1fcb50e3 only in research/stochvol_null_calibration.py, which E1 does not use --
   chain script and placebo_discovery_e1.py unchanged, verified by git diff). Seeds 1-3 skipped as complete; seed 4
   (20261027) restarted from build. Hourly check re-armed.
+- **Seed 4 (20261027) complete 2026-11-17 06:46** (discovery 19:36 -> 06:24). Guard: tier-1 placebo/real candidates
+  us_us_gated 1.026, international 1.000, mixed 0.938 -> OK. Recovery found|tested 0.292 (274 of 352 plants tested;
+  us 0.298, intl 0.287) vs seeds 1-3 0.337 / 0.319 / 0.383. False share at the ~2e-5 cutoff: us_us_gated 0.31,
+  international 0.26, mixed 0.12 (seeds 1-3: us 0.73 / 0.45 / 1.06, intl 0.43 / 0.19 / 0.46, mixed 0.19 / 0.03 / 0.13)
+  -- inside the seed 1-3 range; the us_us_gated false share is seed-noisy (placebo counts at 2e-5 are small); pool all
+  five seeds before reading it. Seed 5 (20261028) guard: 0.913 / 0.876 / 0.902 -> OK; discovery started 06:59.
+- **PAUSED 2026-11-17 13:31 (Ross: "pause and save all scripts").** E1 v2c chain + seed 5's scan (17 processes) frozen
+  with SIGSTOP; state held in RAM (~39 GB used). Seed 5 ~6.5 h into discovery (seed 4 took ~10.8 h). Seeds 1-4 complete
+  in ~/CAMARF_e1_runs. Resume:
+  `ssh rw@100.64.64.126 'pkill -CONT -f wrds_deep_history_episodic_scan.py; pkill -CONT -f _tmp_chain_e1_v2c_20261112.sh'`
+  A REBOOT OR KILL LOSES SEED 5's DISCOVERY (relaunch `--pulled` then restarts seed 5 from build). Scripts: all edited
+  scripts match byte-for-byte (md5) between Surface HEAD and CachyOS; the scratch `debug/_tmp_b_one_pair_20261116.py`
+  (B one-pair repro) copied from CachyOS and committed. Hourly check cron deleted. Queue after E1 unchanged.
+- **CLOSED 2026-11-17 13:32 (Ross: "close all and save all scripts", one minute after the pause):** the frozen chain and
+  scan were killed (SIGKILL); seed 5's ~6.5 h of discovery discarded; no seed-5 run directory written; seeds 1-4 complete
+  on disk. No CAMARF process left on CachyOS (35 GB available after). Resume: relaunch
+  `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips seeds 1-4 and restarts
+  seed 5 from build (~11 h discovery + ~25 min of later stages).
