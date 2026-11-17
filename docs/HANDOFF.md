@@ -1,7 +1,7 @@
-## 2026-11-16: PAUSED by Ross -- E1 chain FROZEN (SIGSTOP), not killed; RESUME HERE (Development.md "PAUSED 2026-11-16")
-- Resume E1 (seed 4 mid-discovery, ~2-3 h left; then seed 5): `ssh rw@100.64.64.126 'pkill -CONT -f
-  wrds_deep_history_episodic_scan.py; pkill -CONT -f placebo_discovery_e1.py; pkill -CONT -f _tmp_chain_e1_v2c_20261112.sh'`.
-  A CachyOS reboot loses the frozen state -> relaunch the chain from seed 4. Seeds 1-3 complete.
+## 2026-11-16: CLOSED by Ross -- E1 chain killed at seed 4 (seeds 1-3 done); RESUME HERE (Development.md "CLOSED 2026-11-16")
+- Resume E1: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips
+  the complete seeds 1-3 and restarts seed 4 from build (its ~9 h of discovery were discarded by the close), then seed 5.
+  CachyOS idle; all scripts committed.
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
 - After E1: P2 install (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check` then `install`), re-derive P2 family,

@@ -31552,3 +31552,8 @@ check and the crash branch.
   seed 4). Hourly check cron deleted. Nothing else running (B, A2, P2 null all done). Queued after E1: P2 install
   (check then install), re-derive P2 family, rerun P2 null. Open for Ross: P2 pre-registration sign-off (trading leg);
   whether to rerun A2 with candidate-population + tail calibration (recommended: no).
+- **CLOSED 2026-11-16 (Ross: "close and save all scripts"):** the frozen E1 chain was then killed (SIGKILL): seed 4's ~9 h
+  of discovery discarded; seeds 1-3 complete on disk; no seed-4 run directory was written. CachyOS idle (42 GB free).
+  All scripts committed; the four edited this session match byte-for-byte (md5) between the Surface and CachyOS.
+  Resume: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, as before); it skips seeds with a
+  complete ~/CAMARF_e1_runs/v2c_seed<seed> and restarts at seed 4 (build -> discovery, ~12 h discovery per seed).
