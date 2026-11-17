@@ -128,7 +128,9 @@ def make_pairs(gen, n_pairs: int, n: int, corr: float, rng) -> tuple:
 
 
 def _eg_both(args) -> list:
-    """Production's EG worker, both directions (one row each, as the scan)."""
+    """Production's EG worker, both directions. Returns [p_ab, p_ba]; the scan keeps max(p_ab, p_ba) per pair-window
+    (wrds_deep_history_episodic_scan.py:1037) -- run_cell_panels reports both rules. (Docstring said "one row each, as
+    the scan" until 2026-11-16: wrong, caught by the adversarial review.)"""
     from analysis import _eg_worker
     a, b = args
     out = []
@@ -374,6 +376,14 @@ def real_pair_targets(src: str, research: str, n: int = 500, seed: int = 2026111
     return pd.DataFrame(rows)
 
 
+def pair_max(eg: np.ndarray) -> np.ndarray:
+    """[p_ab0, p_ba0, p_ab1, p_ba1, ...] -> one p per pair = max of the finite directions (pandas max(axis=1), the
+    scan's rule); NaN when both are NaN."""
+    E = np.asarray(eg, float).reshape(-1, 2)
+    fin = np.isfinite(E)
+    return np.where(fin.any(axis=1), np.max(np.where(fin, E, -np.inf), axis=1), np.nan)
+
+
 def run_cell_panels(A: np.ndarray, B: np.ndarray, workers: int, p2_pairs: int) -> dict:
     n_pairs = A.shape[1]
     with ProcessPoolExecutor(workers, initializer=_init_worker) as ex:
@@ -381,12 +391,18 @@ def run_cell_panels(A: np.ndarray, B: np.ndarray, workers: int, p2_pairs: int) -
                        for p in pr])
         p2 = np.array([p for pr in ex.map(_p2_years, [(A[:, j], B[:, j]) for j in range(min(p2_pairs, n_pairs))],
                                          chunksize=16) for p in pr])
+    # 2026-11-16 (adversarial review): the scan and the placebo keep ONE p per pair-window = max of the two directions
+    # (wrds_deep_history_episodic_scan.py:1037, pandas max skips NaN). eg_* below stays per-direction (descriptive);
+    # egmax_* is the like-for-like rate to compare with the placebo / real scan.
+    mx = pair_max(eg)
+    mx = mx[np.isfinite(mx)]
     eg = eg[np.isfinite(eg)]
     p2 = p2.reshape(-1, 2)
-    row = {"eg_tests": len(eg), "p2_tests": len(p2)}
+    row = {"eg_tests": len(eg), "egmax_tests": len(mx), "p2_tests": len(p2)}
     for t in (0.05, 1e-3, 1e-4, 2e-5):
         row[f"eg_p<{t:g}"] = float((eg < t).mean())
         row[f"eg_n<{t:g}"] = int((eg < t).sum())
+        row[f"egmax_n<{t:g}"] = int((mx < t).sum())
     for j, nm in enumerate(("aic", "schwert")):
         row[f"p2_{nm}_p<0.05"] = float((p2[:, j] < 0.05).mean()) if len(p2) else np.nan
     return row
@@ -418,14 +434,16 @@ def main_a2(a):
                 p2_left = max(0, p2_left - CHUNK)
                 del A, B
                 for k, v in part.items():
-                    if k.startswith(("eg_n", "eg_tests", "p2_tests")):
+                    if k.startswith(("eg_n", "eg_tests", "egmax_n", "egmax_tests", "p2_tests")):
                         acc[k] = acc.get(k, 0) + v
                     elif k.startswith("p2_") and part["p2_tests"]:
                         acc[k + "_sum"] = acc.get(k + "_sum", 0.0) + v * part["p2_tests"]
-            r = {"eg_tests": acc["eg_tests"], "p2_tests": acc["p2_tests"]}
+            r = {"eg_tests": acc["eg_tests"], "egmax_tests": acc["egmax_tests"], "p2_tests": acc["p2_tests"]}
             for t in (0.05, 1e-3, 1e-4, 2e-5):
                 r[f"eg_n<{t:g}"] = acc[f"eg_n<{t:g}"]
                 r[f"eg_p<{t:g}"] = acc[f"eg_n<{t:g}"] / acc["eg_tests"]
+                r[f"egmax_n<{t:g}"] = acc[f"egmax_n<{t:g}"]
+                r[f"egmax_p<{t:g}"] = acc[f"egmax_n<{t:g}"] / max(acc["egmax_tests"], 1)
             for nm in ("aic", "schwert"):
                 r[f"p2_{nm}_p<0.05"] = acc.get(f"p2_{nm}_p<0.05_sum", np.nan) / max(acc["p2_tests"], 1)
             rows.append({"decile": d, "arm": arm, "c": c, **{k: v for k, v in dep.items() if k != "c"},
@@ -438,7 +456,11 @@ def main_a2(a):
              "eg_p<2e-05", "eg_n<2e-05", "p2_aic_p<0.05"]].round(5).to_string(index=False))
     for arm, g in D.groupby("arm"):
         n = g["eg_tests"].sum()
-        print(arm, {t: round(float(g[f"eg_n<{t:g}"].sum()) / n / t, 2) for t in (1e-3, 1e-4, 2e-5)}, "x nominal (pooled)")
+        print(arm, {t: round(float(g[f"eg_n<{t:g}"].sum()) / n / t, 2) for t in (1e-3, 1e-4, 2e-5)},
+              "x nominal per direction (pooled, descriptive)")
+        nm = g["egmax_tests"].sum()
+        print(arm, {t: round(float(g[f"egmax_n<{t:g}"].sum()) / nm / t, 2) for t in (1e-3, 1e-4, 2e-5)},
+              "x nominal max-of-directions (pooled; the scan's / placebo's rule)")
 
 
 def main():

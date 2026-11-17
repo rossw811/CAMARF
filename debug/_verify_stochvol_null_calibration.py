@@ -133,6 +133,14 @@ def main():
           full_k > 3.0 and abs(wk[2]) < 0.3 and abs(wk[0]) < 0.03,
           f"full kurt {full_k:.2f}; window median acf_s/acf_l/kurt {np.round(wk, 3)}")
 
+    # 2026-11-16 (adversarial review): A2 counted both directions as tests; the scan keeps max(p_ab, p_ba) per pair
+    import pandas as pd
+    raw = np.array([0.01, 0.2, np.nan, 0.03, np.nan, np.nan, 1e-6, 1e-5])
+    ref = pd.DataFrame(raw.reshape(-1, 2), columns=["pvalue_ab", "pvalue_ba"]).max(axis=1).to_numpy()
+    got = m.pair_max(raw) if hasattr(m, "pair_max") else None
+    check("12. pair_max = the scan's max(pvalue_ab, pvalue_ba) incl. NaN handling",
+          got is not None and np.array_equal(np.nan_to_num(got, nan=-1), np.nan_to_num(ref, nan=-1)), f"{got} vs {ref}")
+
     print(f"\n{passed}/{passed + failed} checks passed")
     sys.exit(1 if failed else 0)
 

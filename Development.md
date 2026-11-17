@@ -31528,3 +31528,19 @@ check and the crash branch.
 - **E1 decision 3 decided (Ross 2026-11-16, took the recommendation):** placebo stays E1's calibration null; A2 reported as
   mechanism + pessimistic bound (docs/decisions/DECISIONS_2026-11-13_model_real_data.md addendum). Adversarial review of A2
   approved and dispatched. P2 pre-registration sign-off still OPEN (trading leg undecided; no recommendation made yet).
+- **A2 adversarial review (2026-11-16) -- "pessimistic bound" WITHDRAWN.** Findings, each re-checked: (1) BREAKS: A2 counted
+  each EG direction as a test (`_eg_both`, its docstring wrongly said "as the scan"); the scan / placebo use
+  max(p_ab, p_ba) per pair-window (wrds_deep_history_episodic_scan.py:1037, confirmed). Reviewer's 3,000-pair sims on A2's
+  fitted nulls: per-direction / max ratio 2.0-3.3, rising into the tail -> A2 equal-weighted ~25-28x on matched counting.
+  (2) BREAKS: real total at 2e-5 = 744 / 1,842,274 windows = 20.2x (me, all Tier-3 windows), 24.7x US-gated (reviewer);
+  candidate-weighted A2 (candidate legs: 38% in A2's top decile, median acf_s 0.191 vs 0.100 for the random-series
+  targets) exceeds the real TOTAL -> A2's tail is misspecified (only window medians calibrated; top-decile log-vol
+  stationary SD 0.95), no usable bound. (3) Placebo range is 11-26x (seed 3 = 26.2x). (4) "Near-monotone" oversize is a
+  step function of fitted eta (deciles 3/5 and 6/7 share parameters -- a free replicate: 64 vs 63, 188 vs 168).
+  (5) Shared vs independent: arms use different seeds (no common random numbers) and directions correlate (~0.5 in log p);
+  only decile 9 survives (~3 SE). (6) Survives: code arithmetic (variance scaling, unit-variance t, chunk sums, pooled
+  1,689 / 1e6 = 84.45x), the within-model mechanism, and a confounded real-data lean (legs of p < 2e-5 windows: median acf_s
+  0.256 vs 0.189). Fix: `pair_max` + egmax_* columns reported alongside per-direction; verify check 12 (OLD 11/12 FAIL,
+  NEW 12/12). Decision outcome unchanged (placebo stays the null), reason replaced -- decisions addendum "Correction".
+  Not rerun: a meaningful rerun needs targets from the CANDIDATE population and tail (dispersion) calibration -- a design
+  change for Ross. Reviewer ran three small single-process sims on the Surface (scratchpad only).

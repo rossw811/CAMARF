@@ -59,3 +59,19 @@ E1; A2 is reported as (a) the mechanism -- volatility clustering, not cointegrat
 oversize -- and (b) a more pessimistic parametric bound, not a replacement.** Caveats carried with it: decile-equal
 weighting, shared loading at its grid top (0.9), simulated corr(r) above the real pairs' (0.50 vs 0.44). An independent
 adversarial review of the A2 result was approved and dispatched the same day; its outcome is appended below when done.
+
+### Correction 2026-11-16 (same day, after the adversarial review) -- "pessimistic bound" WITHDRAWN
+The review broke the stated basis. (1) A2 counted both EG directions as separate tests; the scan and the placebo keep
+one p per pair-window = max(p_ab, p_ba) (wrds_deep_history_episodic_scan.py:1037). The per-direction rate is always >=
+the max rate; on A2's own fitted nulls the ratio is ~2-3x and rises into the tail, so A2's 75-85x is ~25-28x on the
+placebo's counting. (2) Real data's TOTAL rejection rate at 2e-5 (nulls plus any true relationships) is 20.2x nominal over
+all 1,842,274 Tier-3 windows (744 windows; re-derived by me), 24.7x on the US-gated subset (reviewer). Weighted to the real
+candidates' clustering mix (38% of candidate legs in A2's top decile vs 10% under equal weighting), A2 predicts MORE
+rejections than the real data has in total -- its far tail is misspecified, so it gives no usable bound. (3) The placebo
+range is 11-26x across three seeds (seed 3, 20261026: 377 / 720,025 = 26.2x), not 11-18x.
+**Decision outcome unchanged, reason replaced:** the placebo stays E1's calibration null because it is built from the real
+data; A2 is reported ONLY as a within-model mechanism demonstration (EG oversize at strict thresholds rises with vol
+persistence / size; real rejected windows' legs also lean high-clustering: median acf_s 0.256 vs 0.189 for p > 0.2
+windows, confounded). No A2 magnitude is cited as a bound. Shared-vs-independent: only decile 9 (775 vs 610, ~3 SE allowing
+for direction correlation) survives; decile 4 is noise. Code: A2 now also reports max-of-directions (`pair_max`, verify
+check 12 fails on the old code, 12/12 on the new); A2 has NOT been rerun.
