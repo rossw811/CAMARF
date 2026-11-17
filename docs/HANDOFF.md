@@ -1,4 +1,4 @@
-## 2026-11-16: CLOSED by Ross -- E1 chain killed at seed 4 (seeds 1-3 done); RESUME HERE (Development.md "CLOSED 2026-11-16")
+## 2026-11-16: E1 chain RUNNING again (relaunched 19:23, seed 4 from build; seeds 1-3 done) -- Development.md "RESUMED 2026-11-16"
 - Resume E1: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips
   the complete seeds 1-3 and restarts seed 4 from build (its ~9 h of discovery were discarded by the close), then seed 5.
   CachyOS idle; all scripts committed.

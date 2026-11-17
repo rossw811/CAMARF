@@ -31557,3 +31557,7 @@ check and the crash branch.
   All scripts committed; the four edited this session match byte-for-byte (md5) between the Surface and CachyOS.
   Resume: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, as before); it skips seeds with a
   complete ~/CAMARF_e1_runs/v2c_seed<seed> and restarts at seed 4 (build -> discovery, ~12 h discovery per seed).
+- **RESUMED 2026-11-16 19:23 (Ross: "continue script"):** E1 v2c chain relaunched with `--pulled` (no git pull; CachyOS
+  main 8ac06970 differs from seed 3's 1fcb50e3 only in research/stochvol_null_calibration.py, which E1 does not use --
+  chain script and placebo_discovery_e1.py unchanged, verified by git diff). Seeds 1-3 skipped as complete; seed 4
+  (20261027) restarted from build. Hourly check re-armed.
