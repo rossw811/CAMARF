@@ -6,6 +6,10 @@
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
 - After E1: P2 install (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check` then `install`), re-derive P2 family,
   rerun P2 null. Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).
+- When all 5 seeds are done: pool them (the us_us_gated false share swings 0.31-1.06 across seeds 1-4) before reading
+  E1's false-share result.
+- Older queue (after E1 + P2): edge-accounting rerun on the A8 pools; eigendecomposition GPU benchmark; paper redraft;
+  CachyOS watchdog (`RuntimeWatchdogSec=60`, needs Ross's sudo -- still NOT armed).
 
 ## 2026-11-13 (end): PAUSED by Ross -- all CachyOS jobs stopped cleanly; (superseded by 2026-11-16 above) (Development.md "Session 2026-11-13 (end)")
 - Resume commands are in that Development.md section. Order: (1) relaunch the E1 v2c chain (redoes seed 3; seeds 1-2
