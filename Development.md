@@ -31620,3 +31620,19 @@ check and the crash branch.
   95th 5) kept as p2_placebo_null_distribution_family368_20261116.parquet + its log (_family368_) -- superseded.
   Still on the old family: the 5-seed size/power run (p2_placebo_power_{null,planted,summary}.parquet) -- rerun after
   the null (one heavy job at a time).
+- **P2 null on the new family COMPLETE** (199 draws, seeds 20261024-20261222, 06:45 -> ~13:30, ~2 min/draw). BH-confirmed
+  pair-year count C per draw (every confirmation false):
+
+  | family / test | testable (median) | median | 90th | 95th | 99th | max | old family: median / 95th / max |
+  |---|---|---|---|---|---|---|---|
+  | gated, fixed_adf (AIC) | 92 | 3 | 5 | 6.1 | 8 | 8 | 2 / 5 / 8 (69 testable) |
+  | gated, fixed_adf_schwert | 92 | 2 | 3 | 4 | 5 | 6 | 1 / 4 / 5 |
+  | kept, fixed_adf (AIC) | 915 | 10 | 16 | 18 | 22 | 26 | 10 / 17 / 24 (859) |
+  | kept, fixed_adf_schwert | 915 | 4 | 8 | 9 | 13 | 18 | 4 / 8 / 17 |
+
+  Per testable pair-year the false-confirmation rate is unchanged (gated AIC mean 3.10 / 92 = 3.4% vs 2.43 / 69 = 3.5%;
+  kept AIC 1.16% vs 1.21%): the higher counts come from the larger family, not a different null. A real gated result
+  must now beat ~6 (AIC) / ~4 (Schwert) confirmed pair-years to clear the 95th percentile.
+- **5-seed size/power run relaunched on the new family** (CachyOS, nice 10, default args): log
+  logs/latest/latest_run_p2_placebo_power_20261130.log ("family legs 380; kept pair-years 924, ungated 2004"); old
+  outputs kept with suffix _family368.
