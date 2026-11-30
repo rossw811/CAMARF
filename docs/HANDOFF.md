@@ -1,6 +1,6 @@
-## 2026-11-17: E1 CLOSED by Ross (13:32; seed 5 killed ~6.5 h into discovery); seeds 1-4 done -- Development.md "CLOSED 2026-11-17"
-- Resume E1: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips
-  seeds 1-4 and restarts seed 5 from build. CachyOS idle; all scripts committed.
+## 2026-11-29: E1 RUNNING (relaunched 19:57, nice 10; seed 5 from build; seeds 1-4 done) -- Development.md "RESUMED 2026-11-29"
+- If closed again: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it
+  skips complete seeds and restarts seed 5 from build. All scripts committed.
   Seed 4 result: guard OK, recovery 0.29, inside the seed 1-3 range.
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).

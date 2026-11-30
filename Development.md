@@ -31579,3 +31579,7 @@ check and the crash branch.
   on disk. No CAMARF process left on CachyOS (35 GB available after). Resume: relaunch
   `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it skips seeds 1-4 and restarts
   seed 5 from build (~11 h discovery + ~25 min of later stages).
+- **RESUMED 2026-11-29 19:57 (Ross: "continue working on cachy"):** CachyOS freshly booted, idle; still at 8ac06970 (the
+  code seed 4 ran). Chain relaunched `--pulled` under `nice -n 10` (a Steam/Proton process was up; CachyOS's scheduler
+  places the jobs in the IDLE class -- results unaffected, wall time longer while a game runs). Seeds 1-4 skipped;
+  seed 5 (20261028) START build 19:57:07. Hourly check re-armed.
