@@ -1,13 +1,12 @@
-## 2026-11-29: E1 RUNNING (relaunched 19:57, nice 10; seed 5 from build; seeds 1-4 done) -- Development.md "RESUMED 2026-11-29"
-- If closed again: relaunch `debug/_tmp_chain_e1_v2c_20261112.sh --pulled` on CachyOS (detached, setsid nohup); it
-  skips complete seeds and restarts seed 5 from build. All scripts committed.
-  Seed 4 result: guard OK, recovery 0.29, inside the seed 1-3 range.
+## 2026-11-30: E1 v2c DONE (5 seeds); P2 legs installed; P2 null RUNNING on the new family -- Development.md "Session 2026-11-30"
+- E1 pooled: false share us_us_gated 0.60 (seeds 0.31-1.06), intl 0.36, mixed 0.11; recovery 0.34 of tested plants,
+  ~0 for half-lives 60-120. For Ross to read.
+- P2: 6 legs installed (BRK.A etc.); family 380 legs, gated 92 pair-years / 12 pairs (was 69 / 11). Null (199 draws,
+  ~10 h, nice 10) running on CachyOS -> output/research/p2_placebo_null_distribution.parquet; resumes from its
+  checkpoint if relaunched (same command, Development.md). Then rerun the 5-seed size/power run on the new family.
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
-- After E1: P2 install (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check` then `install`), re-derive P2 family,
-  rerun P2 null. Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).
-- When all 5 seeds are done: pool them (the us_us_gated false share swings 0.31-1.06 across seeds 1-4) before reading
-  E1's false-share result.
+- Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).
 - Older queue (after E1 + P2): edge-accounting rerun on the A8 pools; eigendecomposition GPU benchmark; paper redraft;
   CachyOS watchdog (`RuntimeWatchdogSec=60`, needs Ross's sudo -- still NOT armed).
 

@@ -31583,3 +31583,40 @@ check and the crash branch.
   code seed 4 ran). Chain relaunched `--pulled` under `nice -n 10` (a Steam/Proton process was up; CachyOS's scheduler
   places the jobs in the IDLE class -- results unaffected, wall time longer while a game runs). Seeds 1-4 skipped;
   seed 5 (20261028) START build 19:57:07. Hourly check re-armed.
+
+### Session 2026-11-30: E1 v2c COMPLETE (5 seeds, pooled); P2 legs installed; P2 family re-derived; P2 null relaunched
+- **Seed 5 (20261028) complete 06:16:47**, chain ended ("E1 v2c complete"). Discovery 20:10 -> 05:45 (9.6 h). Guard
+  0.913 / 0.876 / 0.902 -> OK (same as its killed first attempt: the seed fixes the placebo). No OOM kill.
+- **Per seed** (recovery = found | tested planted pairs; false share = est. false / real windows at the ~2e-5 cutoff):
+
+  | seed | tested | recovery | rec. intl | rec. us | FS intl | FS mixed | FS us_us_gated |
+  |---|---|---|---|---|---|---|---|
+  | 20261024 | 276 | 0.337 | 0.310 | 0.366 | 0.435 | 0.186 | 0.727 |
+  | 20261025 | 282 | 0.319 | 0.309 | 0.331 | 0.193 | 0.033 | 0.451 |
+  | 20261026 | 290 | 0.383 | 0.442 | 0.316 | 0.458 | 0.130 | 1.056 |
+  | 20261027 | 274 | 0.292 | 0.287 | 0.298 | 0.264 | 0.117 | 0.308 |
+  | 20261028 | 284 | 0.370 | 0.360 | 0.381 | 0.452 | 0.108 | 0.464 |
+
+- **Pooled over 5 seeds** (mean placebo rate x real windows / real windows at cutoff; same real counts every seed):
+  false share us_us_gated **0.60** (seed range 0.31-1.06; placebo rate 2.98e-4, sd 1.47e-4 across seeds, so SE of the
+  mean ~0.13 in false-share units), international **0.36** (0.19-0.46), mixed **0.11** (0.03-0.19); real windows at
+  cutoff 356 / 191 / 199. Recovery pooled 0.341 of 1,406 tested plants (0.272 of all 1,760), intl 0.342 / us 0.339;
+  by planted half-life 5: 0.48, 20: 0.55, 60: 0.12, 120: 0.01 -- the scan essentially does not find slow (60-120 bar)
+  relationships; by spread s.d. 0.05: 0.31, 0.10: 0.29, 0.15: 0.48, 0.20: 0.35. Descriptive; reading for Ross.
+  (Pooling: inline script on CachyOS over ~/CAMARF_e1_runs/v2c_seed*/_e1_score_{recovery,false_share}.parquet.)
+- **P2 install** (`debug/_tmp_fetch_p2_missing_permnos_20261113.py check`, then `install`; E1 done so seeds unaffected):
+  check = 6 pass / 2 skipped (12254: 16 bars, 33340: 0), same as 11-15; installed 6 files into output/cache/wrds
+  (PERMNO41217, 17778, 81073, 89303, 80169, 85344); label map 26,152 -> 26,158 rows (backup
+  wrds_label_permno_final_before_20261113.parquet). Cache is not in git (licensed rows not pushed).
+- **P2 family re-derived** (debug/_tmp_p2_family_rederive_20261130.py: p2_placebo_power.families() on the old map vs the
+  new; the old-map run reproduces 368 legs / gated 69 pair-years, 11 pairs / kept 868 / ungated 1,905 exactly):
+  after install 380 legs; **gated 92 pair-years, 12 pairs** (+ BRK.A/BRK.B 2000-2024, 23 pair-years); kept 924 (89
+  pairs; + BRK.A/B, AGM.A/AGM); ungated 2,004 (228 pairs; + HVT/HVT.A, BRK, UHAL, Carolina Group, AGM, SCZ). Nothing
+  removed.
+- **P2 null relaunched on the new family** (CachyOS, nice 10): `p2_placebo_power.py --null-draws 199 --tests fixed_adf
+  fixed_adf_schwert` -> output/research/p2_placebo_null_distribution.parquet, log
+  logs/latest/latest_run_p2_placebo_null_dist_20261130.log; ~3 min/draw (~10 h). Seed-1 block 3.4996 = E1's (the pinned
+  manifest check passed; new legs are read by label, the sampling is unchanged). The old-family result (gated median 2,
+  95th 5) kept as p2_placebo_null_distribution_family368_20261116.parquet + its log (_family368_) -- superseded.
+  Still on the old family: the 5-seed size/power run (p2_placebo_power_{null,planted,summary}.parquet) -- rerun after
+  the null (one heavy job at a time).
