@@ -31825,3 +31825,23 @@ over ~/CAMARF_e1_runs/v2c_seed*/_e1_score_*.parquet). The 11-30 entry's recovery
 **Consequence for the paper:** the approved-pending wording "selection carries signal for US pairs, not international"
 is contradicted (it is the other way round), and episodic recovery ~1% triggers the outline's rule ("if recovery is
 low, this section leads and the claim is 'no power'"). Claim wording goes to Ross (decision in chat).
+
+### Session 2026-12-01 (cont.): N14 v2 second independent review -- QUALIFY; BUG-D124 (same-company rule fails open)
+N14 v2 HAD a review (2026-10-25, QUALIFY; ERRATA row "N14 v2 1D") -- my search missed it; this is a second one
+(adversarial-reviewer, /tmp/n14rev1-5.py on CachyOS). RE-DERIVED by me from eg_null_correlation_matched_n14_1D_v2.parquet:
+298 pairs x 5 = 1,490 draws, 47 null rejections = 3.15%; real 22 / 298 = 7.38%, not different from the full screen's
+5.71% (3,807 / 66,718; binomial p = 0.21) -- cite 5.71%; real p < 0.01: 2 (null 0.74%, ~2.2 expected), 20 real in
+0.01-0.05 (null 2.42%); null never below 0.001; N14's power arm puts 95% / 75% / 27% of rejections below 0.01 at half-life
+10 / 40 / 120 -- so the excess does not look like a subset of true fast relationships (consistent with slow ties or null
+mis-calibration). Reviewer only (NOT re-run by me): a second seed gives 2.55% [1.74, 3.42]; a joint block sign-flip null
+keeping each pair's volatility path gives 4.09% [3.09, 5.17] (excess ~1.1-1.85x); the bootstrap keeps ~78% of lag-1
+spread autocorrelation at the median block (56% in the shortest quartile, which has the lowest size) -- N14 shares the
+E1 placebo's weakness to a lesser degree. By arm (tiny n, no S&P / ADV gate, so not E1's arms): US-US 15/235 vs null
+3.2%, intl 7/55 vs 2.2%, mixed 0/8 -- not citable as support for C-012.
+**"Confirms 40 (32 after overlap), down from 192" withdrawn as a count of relationships:** (i) BUG-D124 (BUG_LOG): the
+same-company rule fails open on labels with no company id, leaving MOG-A/MOG, MOG-A/MOGB, CWEN-A/PERMNO14030, QQQ/NQ=F,
+three short-sample SPAC pairs and one GVKEY relationship counted four times in the 32 (confirmed by reading the file);
+strategy pools unaffected (every k1/k2 symbol has an id; checked); (ii) "down from 192" is mostly a BH cascade: the rule
+removed 269 candidates, but the BH cutoff fell 1.43e-4 -> 3.0e-5 once the near-zero same-company p-values left the
+family (reviewer; of the old 181, 106 same-company under the current rule -- Development.md / PAPER.md said 66).
+PAPER.md:769-773 still cites v1 (4.67%, 192, 66): stale, replaced by the redraft.

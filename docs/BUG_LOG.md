@@ -316,3 +316,9 @@ the full context stays in `Development.md`.
   rolling hedge is re-estimated daily; the hedge wobble x price level made a planted 5-day half-life read 107-815 days. Pinned the
   z-score window at 252 bars and inflated the backtest time stop. Now one hedge held fixed per estimation window; test 2/12 -> 12/12;
   128 plants: full-history half-life within 0.6-1.5x for 98% (rolling estimate does not separate 60-120-day pairs from noise). Re-run of adapter + backtests pending. Write-up: Development.md 2026-11-05.
+- **BUG-D124 (OPEN, 2026-12-01; descriptive screen only):** `clean_pool_identity_pairs.same_company` returns False when a
+  label has no company id, and yfinance-style labels (MOG-A, CWEN-A, NQ=F) get none -- so the 1D 10-year full-universe
+  screen's 32 "confirmed" pairs still hold same-company pairs (MOG-A/MOG, MOG-A/MOGB, CWEN-A/PERMNO14030), an ETF vs its
+  own future (QQQ/NQ=F), short-sample SPAC pairs (IGTA/MLAI, ICCT/PNAC, ALTU/LFTR) and one GVKEY relationship four times.
+  The PIT strategy pools are NOT affected (checked: every k1/k2 symbol has a company id). Fail-open default is the root
+  cause; fix (fail-closed or map yfinance labels to CRSP/GVKEY) not designed yet. Write-up: Development.md 2026-12-01.

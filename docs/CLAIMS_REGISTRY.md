@@ -430,3 +430,22 @@ The C-entries below are claims re-derived one by one on current data.
 - **Market-structure reading:** fails if the placebo's structure is unrealistic for the arms: it carries less volatility
   clustering and about half the real spreads' negative autocorrelation (C-011 review), both of which raise real-data
   rejection rates under the null -- so the false shares may be understated, most for the arm closest to its limit (US).
+
+## C-013 — N14 v2: the 1D screen's test-level rejection rate vs a correlation-matched null (descriptive)
+- **Claim (wording allowed by the 2026-12-01 review):** on a uniform sample of 298 of the 1D 10-year full-universe screen's
+  own correlation-prefiltered candidates (5 draws each), a stationary joint block bootstrap null gives the two-direction
+  Engle-Granger test a size of 3.15% [2.35, 4.09] (pair-clustered) at nominal 5%. The screen's raw rejection rate is
+  5.71% of 66,718 tested pairs, 1.4-2.4x that null; the excess lies entirely between p = 0.01 and 0.05 (real p < 0.01 at
+  the null rate), which does not fit a subset of fast true relationships (the power arm puts 75-95% of rejections at
+  half-life 10-40 below 0.01). A mild test-level excess, consistent with residual null mis-calibration or very slow ties;
+  says nothing about the BH tail (no null draw below 0.001). Descriptive (full-sample 10-year screen).
+- **Not citable:** "40 / 32 BH-confirmed pairs" (BUG-D124 leaks; BH cascade), the 7.38% same-pairs rate (sample noise vs
+  5.71%), and any by-arm reading as support for C-012.
+- **Reproduce (CachyOS):** research/eg_null_correlation_matched_n14.py (v2, b91ac129) -> output/research/
+  eg_null_correlation_matched_n14_1D_v2{,_summary}.parquet; check debug/_verify_eg_null_correlation_matched_n14.py.
+- **Status: REPLICATED (size, real rates, excess shape -- re-derived 2026-12-01), two reviews QUALIFY (10-25, 12-01).**
+  Reviewer-only sensitivity (not re-run): seed 2 size 2.55%; a sign-flip null keeping each pair's volatility path 4.09%
+  [3.09, 5.17], against which the excess is ~1.1-1.85x. The bootstrap keeps ~78% of lag-1 spread autocorrelation.
+- **Market-structure reading:** fails if the real spreads' volatility path and short-run negative autocorrelation --
+  which the bootstrap partly destroys -- account for the remaining excess; then the screen's test-level rate is at the
+  null and every BH confirmation rests on the tail alone.
