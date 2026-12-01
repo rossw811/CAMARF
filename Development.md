@@ -31664,3 +31664,34 @@ check and the crash branch.
   0.16 at 20 days, ~0.03 at 60-120 -- and Schwert lags (better size on the kept/ungated families) cost most of that power.
   Same shape as E1's recovery by half-life (0.48 / 0.55 / 0.12 / 0.01). Nothing left running on CachyOS; hourly check
   deleted.
+
+### Session 2026-12-01: P2 pre-registration FINAL (Ross sign-off); real P2 run -> SUCCESS (pending independent review)
+- Ross: "I'll take your recommendations, continue working". Recorded in docs/decisions/DECISIONS_2026-11-13_model_real_data.md
+  (Addendum 2026-12-01): A2 not rerun; P2 lag rule AIC (by the draft's declared rule on the new family: gated sizes AIC
+  0.063 / Schwert 0.063 / t-stat 0.070, all within 3 SE of 5% over 460 tests; power at 5-day plants 0.91 / 0.29 /
+  0.62); no trading leg; no wild-bootstrap arm. Final text docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md, commit
+  cb891c19, pushed to origin BEFORE any real P2 statistic (public timestamp). Success = gated C_real >= 8 of 92.
+- Real-run code research/p2_share_class_real.py + debug/_verify_p2_share_class_real.py, committed 0abce740 before the
+  run. Verify 4/4 on CachyOS: on placebo seeds 20261024 / 20261025 the real-run procedure reproduces the null's saved
+  (confirmed, testable) for all four family x arm cells; mutant BH 10% caught (12 vs 7); MC p(8) = 0.020, p(7) = 0.055.
+  First mutant (gated legs only -> calendar from fewer legs) gave the SAME count -- too weak (liquid legs' calendar
+  leaves testability unchanged) -- replaced, logged in the verify file.
+- **Real result** (log logs/latest/latest_run_p2_share_class_real_20261201.log; output/research/p2_real_{pairyears,
+  summary}.parquet on CachyOS):
+
+  | family / arm | C_real | testable | null median / 95th / max | MC p |
+  |---|---|---|---|---|
+  | **gated, AIC (pre-registered)** | **26** | 92 | 3 / 6.1 / 8 | **0.005** (floor 1/200) -> **SUCCESS** |
+  | gated, Schwert (non-chosen) | 5 | 92 | 2 / 4 / 6 | 0.040 |
+  | gated, t-stat (non-chosen, no null) | 18 | 92 | -- | -- |
+  | kept, AIC (descriptive) | 302 | 915 | 10 / 18 / 26 | 0.005 |
+  | kept, Schwert | 31 | 915 | 4 / 9 / 18 | 0.005 |
+
+  Gated AIC by decade 8 / 17, 10 / 42, 8 / 33; by pair: BRK.A/B 14 of 23, CMCSA/CMCSK 3 / 11, DISCA/DISCK 2 / 11,
+  HEI 2 / 6, LSXMA/K 2 / 4, GOOG/GOOGL 1 / 9, LBTYA/K 1 / 1, ZG/Z 1 / 6, FOXA/FOX 0 / 4, TFCFA/TFCF 0 / 11, UA/UAA 0 / 5,
+  LBRDA/K 0 / 1. Descriptive (not pre-registered): without BRK.A/B 12 of 69 -- still above the max of the old 69-testable
+  family's null (8). Share of gated AIC pair-years with p < 0.05: 0.35 (placebo 0.063).
+  Caveat carried with it (pre-registered): the placebo has less volatility clustering than real data, so the null may be
+  too narrow; C_real is 3x the null max, which a modestly wider null would not close. Schwert (better-sized, much lower
+  power) only just clears its own 95th percentile.
+- NOT yet "confirmed": independent adversarial review dispatched next (CLAUDE.md verification loop step 3).
