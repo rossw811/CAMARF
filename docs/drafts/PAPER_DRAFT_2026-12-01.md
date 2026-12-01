@@ -256,9 +256,10 @@ immediate stop-outs. The registered grid's time stops were not re-sized after th
 different trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs
 selected this way carry an edge that the registered rules can harvest.
 
-**Data.** Free and licensed academic sources only (WRDS CRSP and Compustat Global, yfinance, Binance; intraday data
-forward-recorded since October 2026). Compustat Global legs are total-return only where the vendor's factor is
-verified; otherwise price-only. Results are computed on one machine's cache, documented file by file.
+**Data.** Licensed academic data only (WRDS CRSP and Compustat Global); the screen does not use the project's free
+sources. The 4,202 Compustat Global series are split-adjusted prices without dividends, so international spreads drift
+by any dividend-yield difference between the legs; US series are total return. Results are computed on one machine's
+cache, documented file by file.
 
 **AI-assisted development.** The code and analysis were developed with an AI coding assistant under a
 maker-is-not-checker rule: every headline number in this paper was re-derived by a separate review agent instructed to
