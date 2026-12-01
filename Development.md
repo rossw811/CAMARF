@@ -31845,3 +31845,20 @@ strategy pools unaffected (every k1/k2 symbol has an id; checked); (ii) "down fr
 removed 269 candidates, but the BH cutoff fell 1.43e-4 -> 3.0e-5 once the near-zero same-company p-values left the
 family (reviewer; of the old 181, 106 same-company under the current rule -- Development.md / PAPER.md said 66).
 PAPER.md:769-773 still cites v1 (4.67%, 192, 66): stale, replaced by the redraft.
+
+### Session 2026-12-01 (night): 5-lens council on the first draft; universe re-derived
+**Council** (all five together, Ross's go): record docs/reviews/COUNCIL_2026-12-01_paper_draft.md. Every lens found the
+draft's numbers match the registry; the claims overreached. Re-derived before acting: X created the Amendment 4 k2 edge
+(registry C-006) and is not estimable in the factorial, so "none of the errors hid or created an edge" was wrong; s5 runs
+Config.BACKTEST defaults (ENTRY_ZSCORE_MAX None, config.py:778) while the grid caps entry at the stop
+(strategy_search.py:76); P2 validates the yearly test, not the screen; the AI-disclosure paragraph claimed every number
+was re-derived, but N14's harsher null is reviewer-only. Wording fixed (c585caaa); C-009 qualified, C-011 scoped. Larger
+items (capped-entry arm, trades by arm, gross Sharpes, more E1 seeds, code R1-R4, README/PAPER.md/CLAUDE.md) await Ross.
+A lens's README figure (29 pairs) was wrong: README says 23-26 -- used the README.
+**Universe re-derived through the production loader** (debug/_derive_universe_date_range_20261201.py, CachyOS): the A7 log
+line's labels are wrong (BUG-D125). A7-era: 41,993 series with price data = 26,106 CRSP (1925-12-31..) + 15,887 Compustat
+Global, trfd total return (1983-12-30..), to 2025-12-31, 0 sealed rows; 4,173 US files hold no price. **Tried and
+reverted (rule 8):** on the quant-PM lens's note I changed s2's "Compustat Global total-return series" to match l.52's
+"split-adjusted, not dividends" -- the opposite of the truth; the re-derivation showed l.52 (from the mislabelled log,
+via my DECISIONS #4) was the error. First version of the script also failed (loader returns a tuple). Both corrected;
+DECISIONS_2026-12-01 #5.

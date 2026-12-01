@@ -23,3 +23,15 @@
    total return; 4,202 Compustat Global, USD, split-adjusted price only) -- A7 discovery log
    output/research/_stdout_a7_discovery.log 2026-11-03 17:06:51 -- not the "~44,700-symbol" WRDS + yfinance + Binance
    universe; yfinance / Binance / IBKR do not enter discovery. Claim text in the outline and draft updated.
+   **#4's breakdown is itself wrong -- corrected the same day (#5).**
+5. **Second correction (mine, 2026-12-01 night, re-derived on CachyOS through the production loader,
+   debug/_derive_universe_date_range_20261201.py -> output/research/universe_date_range_20261201.parquet):** the A7 log
+   line's labels are wrong (BUG-D125). Its "42,016 total-return (CRSP)" counts every file with a close_total_return,
+   including Compustat Global's trfd total-return series; its "4,202 split-only (Compustat Global)" are files without
+   one: 4,173 US-ticker files with no price at all, 28 US and 1 Compustat Global with data. A7-era universe with price
+   data: **41,993 series = 26,106 CRSP (from 1925-12-31) + 15,887 Compustat Global (total return via trfd, USD; from
+   1983-12-30)**, all to 2025-12-31, 0 rows on/after 2026-01-01 (46,166 after dedupe minus 4,173 empty; the 6 files
+   added since are the P2 legs of 2026-11-30). Compustat Global IS total return (trfd verified on real dividends,
+   Development.md 28642) -- "split-adjusted price only" in #4, the draft s2/s7 and the outline was wrong. Paper text: "about
+   42,000 series". The empty files cannot enter correlation (no bars); whether their NaN-only dates widen the shared
+   calendar is not checked (BUG-D125, open).

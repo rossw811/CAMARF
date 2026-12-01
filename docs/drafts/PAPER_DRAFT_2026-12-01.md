@@ -10,7 +10,7 @@ Pairs trading rests on a screen: test many pairs for cointegration, trade the on
 checked report what such screens find, not what they can find or how much of it would appear by chance. We measure
 both. Running a
 point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo universes built from the
-real data of 46,218 US and international series, with 880 planted relationships of known speed and duration, we find
+real data of about 42,000 US and international series, with 880 planted relationships of known speed and duration, we find
 that it recovers 57% of planted relationships with a 5-day half-life and 84% at 20 days, 13% at 60 days, and 3 of 240
 that hold for only two to five years. Among US pairs, its real discoveries cannot be distinguished, across five placebo
 seeds, from what the same pipeline produces with no long-run ties at all. Trading the pairs the screen selects under a
@@ -35,7 +35,7 @@ nominal size [secondary source; full text not yet read]. None of these measures 
 false-discovery share of a screen as it is actually run.
 
 We do that for a screen run at scale -- rolling ten-year windows, Benjamini-Hochberg control, liquidity and membership
-gates, on 46,218 US and international series -- and then ask whether the pairs it selects can be
+gates, on about 42,000 US and international series -- and then ask whether the pairs it selects can be
 traded. The contributions are: (i) an end-to-end placebo of the whole discovery pipeline with planted relationships,
 which measures recovery by speed and duration and the false share of real discoveries (to our knowledge not found in the
 sources we checked); (ii) a correlation-matched null for the test on the screen's own candidates; (iii) a pre-registered
@@ -53,17 +53,18 @@ claims that did not survive, and Section 7 the limitations.
 
 ## 2. Data
 
-The screen runs on 46,218 daily series from WRDS: 42,016 US listings from CRSP, adjusted for total return, and 4,202
-international listings from Compustat Global, converted to US dollars and adjusted for splits but not dividends (the
-vendor's total-return factor is not verified for them; disclosed). Other sources the project holds (yfinance, Binance,
-Interactive Brokers) do not enter discovery. US pairs are gated on point-in-time S&P 500 membership (2,084 membership
-spells; 26,067 series resolved to CRSP PERMNOs) and every pair on rolling dollar volume of at least $25M. The series run
-from [first date] to 2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
+The screen runs on 41,993 daily total-return series from WRDS with price data: 26,106 US listings from CRSP and 15,887
+international listings from Compustat Global, the latter built from the vendor's total-return factor (checked against
+known dividends) and converted to US dollars. A further 4,173 cached US files hold no price and contribute nothing.
+Other sources the project holds (yfinance, Binance, Interactive Brokers) do not enter discovery. US pairs are gated on point-in-time S&P 500 membership (2,084 membership
+spells; 26,067 series resolved to CRSP PERMNOs) and every pair on rolling dollar volume of at least $25M. The US series run
+from 1925-12-31 and the international ones from 1983-12-30 (median start 1994 and 1999), all to 2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
 route such rows to a vault, and the analysis drops anything past the seal.
 
 Price data are cleaned under rules fixed in code and tested: gaps of more than five consecutive missing bars are masked,
 not filled, in every correlation and cointegration calculation; Compustat Global prices are converted from quotation
-units to per-share prices, and any one-day move above 5x that remains splits the series into separate segments; trades
+units to per-share prices, and any one-day move above 5x that remains in a total-return series splits it into separate
+segments; trades
 spanning a multi-day price hole are excluded as unexecutable; securities are identified through content-verified PERMNO maps rather than ticker labels. The
 defects found and fixed along the way, and their effect on earlier results, are listed in one changelog table
 [Appendix].
@@ -307,8 +308,8 @@ trading rule on the same pairs is not ruled out by these results; what is ruled 
 carry an edge that the registered rules can harvest.
 
 **Data.** Licensed academic data only (WRDS CRSP and Compustat Global); the screen does not use the project's free
-sources. The 4,202 Compustat Global series are split-adjusted prices without dividends, so international spreads drift
-by any dividend-yield difference between the legs; US series are total return. Results are computed on one machine's
+sources. All series are total return; the international ones depend on the vendor's total-return factor, checked on
+real dividends for a sample of issuers, not for all 15,887. Results are computed on one machine's
 cache, documented file by file.
 
 **AI-assisted development.** The code and analysis were written with an AI coding assistant, which also ran the

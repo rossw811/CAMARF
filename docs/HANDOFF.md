@@ -1,3 +1,15 @@
+## 2026-12-01 (night): 5-lens COUNCIL on the draft DONE -- docs/reviews/COUNCIL_2026-12-01_paper_draft.md
+- Numbers all match the registry; claims overreached. Fixed in wording (c585caaa): errors "hid/created no edge" (X made the
+  A4 k2 edge); s5 runs the default config (uncapped entries), not the grid; P2 validates the yearly test, not the screen;
+  five-seed / time-stop / multiple-looks qualifiers in the abstract; AI disclosure made accurate; citations. C-009
+  qualified, C-011 scoped.
+- WAITING ON ROSS (decisions in chat 2026-12-01): capped-entry edge-accounting arm; trades by arm (US/intl/mixed);
+  gross-of-cost Sharpes; more E1 seeds; share classes through the real screen; code fixes R1-R4 (input manifests,
+  fail-closed BUG-D124 class, retire old label map, untrack superseded summary.parquet); README front door / PAPER.md
+  superseded / CLAUDE.md universe line; sealed-test power + opening date; Ross writes the one-sentence claim himself.
+- Universe re-derived (DECISIONS_2026-12-01 #5, BUG-D125): 41,993 series with data = 26,106 CRSP (from 1925-12-31) +
+  15,887 Compustat Global (trfd total return, from 1983-12-30); the "4,202 split-only" were 4,173 empty files. Draft s2
+  date filled; s2/s7 now say total return throughout.
 ## 2026-12-01 (late): PAPER REDRAFT -- full first draft at docs/drafts/PAPER_DRAFT_2026-12-01.md (all sections but appendices)
 - Claim power-first (Ross, DECISIONS_2026-12-01 #2; wording corrected: calendar holdouts, not "sealed"; universe 46,218 WRDS
   series, not ~44,700). All gates reviewed + registered: C-006 (A8), C-009 (A8 code), C-011 (P2), C-012 (E1), C-013 (N14).
