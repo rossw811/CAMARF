@@ -1,9 +1,11 @@
-## 2026-11-30: E1 v2c DONE; P2 null DONE on the new family (gated AIC median 3, 95th 6.1; Schwert 2 / 4); P2 size/power run RUNNING -- Development.md "Session 2026-11-30"
+## 2026-11-30: E1 v2c DONE; P2 null + size/power DONE on the new family; CachyOS IDLE -- Development.md "Session 2026-11-30"
+- P2 power on a one-year test: gated AIC 0.91 at half-life 5, 0.16 at 20, ~0.03 at 60-120 (Schwert far lower) --
+  feeds the P2 pre-registration recommendation still owed to Ross.
 - E1 pooled: false share us_us_gated 0.60 (seeds 0.31-1.06), intl 0.36, mixed 0.11; recovery 0.34 of tested plants,
   ~0 for half-lives 60-120. For Ross to read.
 - P2: 6 legs installed (BRK.A etc.); family 380 legs, gated 92 pair-years / 12 pairs (was 69 / 11). Null done
-  (false-confirmation rate per pair-year unchanged; counts up with family size). 5-seed size/power run on the new
-  family running on CachyOS (nice 10; log latest_run_p2_placebo_power_20261130.log; relaunch = same default command).
+  (false-confirmation rate per pair-year unchanged; counts up with family size). Size/power on the new family done
+  (same as the old family in substance).
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
 - Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).

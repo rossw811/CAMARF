@@ -31636,3 +31636,31 @@ check and the crash branch.
 - **5-seed size/power run relaunched on the new family** (CachyOS, nice 10, default args): log
   logs/latest/latest_run_p2_placebo_power_20261130.log ("family legs 380; kept pair-years 924, ungated 2004"); old
   outputs kept with suffix _family368.
+- **P2 5-seed size/power on the new family COMPLETE** (13:35 -> before 17:07). Null size (every rejection false; 5 seeds):
+
+  | family / test | tests | p<0.05 | p<0.01 | BH false | family-years with a false BH | old family (tests; p<0.05; BH false) |
+  |---|---|---|---|---|---|---|
+  | gated, AIC | 460 | 0.063 | 0.017 | 8 | 8 of 115 | 345; 0.055; 6 |
+  | gated, Schwert | 460 | 0.063 | 0.013 | 8 | 7 | 345; 0.064; 6 |
+  | gated, t-stat | 460 | 0.070 | 0.017 | 9 | 9 | 345; 0.061; 7 |
+  | kept, AIC | 4,575 | 0.081 | 0.025 | 51 | 38 of 175 | 4,295; 0.081; 52 |
+  | kept, Schwert | 4,575 | 0.058 | 0.016 | 28 | 19 | 4,295; 0.059; 25 |
+  | ungated, AIC | 9,910 | 0.078 | 0.025 | 69 | 42 of 175 | 9,415; 0.077; 71 |
+  | ungated, Schwert | 9,910 | 0.052 | 0.014 | 34 | 19 | 9,415; 0.053; 27 |
+
+  Power (planted relation holds all year, one true pair in the year's BH; one_true):
+
+  | family / test | hl 5 | hl 20 | hl 60 | hl 120 | old family hl 5 / 20 |
+  |---|---|---|---|---|---|
+  | gated, AIC | 0.911 | 0.157 | 0.033 | 0.037 | 0.916 / 0.168 |
+  | gated, Schwert | 0.293 | 0.054 | 0.020 | 0.017 | 0.316 / 0.061 |
+  | gated, t-stat | 0.624 | 0.111 | 0.037 | 0.035 | 0.609 / 0.104 |
+  | kept, AIC | 0.772 | 0.062 | 0.015 | 0.011 | 0.777 / 0.066 |
+  | kept, Schwert | 0.109 | 0.012 | 0.006 | 0.005 | 0.112 / 0.013 |
+
+  Unchanged in substance by the six new legs (old gated rows from p2_placebo_power_{null,planted}_gated.parquet,
+  2026-11-13). Gated size estimates are noisy (460 tests: SE of the 5% rate ~0.011). The finding that matters for the
+  pre-registration: a one-year fixed-hedge ADF only detects very fast reversion -- power ~0.9 (AIC) at a 5-day half-life,
+  0.16 at 20 days, ~0.03 at 60-120 -- and Schwert lags (better size on the kept/ungated families) cost most of that power.
+  Same shape as E1's recovery by half-life (0.48 / 0.55 / 0.12 / 0.01). Nothing left running on CachyOS; hourly check
+  deleted.
