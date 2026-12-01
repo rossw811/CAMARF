@@ -1,0 +1,17 @@
+# Decisions 2026-12-01 (Ross)
+
+1. **Open recommendations taken** ("I'll take your recommendations, continue working"): A2 not rerun; P2 pre-registration
+   finalised (AIC lag rule by the declared rule, no trading leg, no wild-bootstrap arm). Details:
+   docs/decisions/DECISIONS_2026-11-13_model_real_data.md, Addendum 2026-12-01.
+2. **Paper main claim -- power first** ("I'll take your recommendation", after the E1 v2c review, C-012). Replaces the
+   10-25 one-sentence claim and the pending wording "selection carries signal for US pairs, not international" (E1 showed
+   the reverse). The claim:
+   > A point-in-time cointegration screen on a ~44,700-symbol universe can see only fast, persistent relationships: it
+   > recovers nearly all of those, almost none that last 2-5 years, and none slower than about 60 days. Among US pairs, its
+   > discoveries are not distinguishable from an end-to-end placebo, and under a sealed, pre-registered test the pairs it
+   > selects show no robust edge.
+   Structure: the calibration section (E1 end-to-end placebo, N14 correlation-matched null, P2 share-class positive
+   control) leads, then the pre-registered test (C-006, A8: 0 of 8 cells) and edge accounting (C-009). Headline numbers:
+   3 of 240 episodic relationships recovered (C-012), then 0 of 8 cells (C-006). Outline revised:
+   docs/PAPER_OUTLINE_2026-10-25.md (revision 2026-12-01 at its top).
+3. **CachyOS reboot deferred by Ross** (a few hours); the eigendecomposition GPU benchmark waits for it.
