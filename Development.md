@@ -31752,7 +31752,36 @@ check and the crash branch.
   same era -0.44 (2,008 of 10,309); PIT k1 own -0.28 (1,740 of 7,100), same era -0.27 (1,703); wh k2 own -0.17, same era
   -0.41 (697 of 749); PIT k2 own / same era -0.07 (523 / 521 of 645). 11-04 (corrected same-era book): wh k1 -0.21, wh
   k2 -0.40, PIT k1 -0.10, PIT k2 -0.22.
-- Reading (descriptive, development data): still no edge in any cell; the corrections still move a loss toward zero,
-  the P&L basis most; with the fixed half-life the losses are larger. Open point for the review: PIT k1 trades FELL
-  (7,959 -> 7,100) while A8's strategy search saw trades rise +19% under the same fix (different configurations:
-  Config.BACKTEST defaults here vs the registered grid) -- needs explaining before the numbers are cited.
+- ~~Reading: ... with the fixed half-life the losses are larger. Open point: PIT k1 trades FELL while A8's search saw
+  +19%.~~ Superseded by the review below (the mechanism was misattributed).
+- **Review (adversarial-reviewer, read-only, scratch r1-r5.py): QUALIFY.** Every cell Sharpe, Shapley value and
+  capital-sim figure re-derived exactly (k1 000 -3.372 / 111 -0.217; Shapley k1 S 0.739 P 2.417; PIT k1 capsim -0.274 on
+  1,703). Inputs right: PIT pools = A7's (797 / 69, eligible_from, symmetric difference 0); wh spreads rebuilt (median
+  half-life 178-247 -> 27-37 on 6 files, z_rolling identical); PIT clean (0 off-pool, 0 before eligible_from, 0 exits at
+  or after the 2026-01-01 seal). Findings:
+  1. **Trade drop = the reviewed BUG-D123 NaN rule, not a bug.** PIT k1 old vs new by (pair, tf, entry_time): 6,848
+     common, 1,111 vanished, 252 appeared; **967 of the 1,111 vanished trades have a NaN `half_life_rolling` on their entry
+     bar** (RE-DERIVED: 967 of 1,107 with an entry bar in the file; reviewer 966; my first count read 0 because
+     Series.asof skips NaN -- wrong tool, logged), which blocks entry (backtest.py:1108-1115, failed refresh -> NaN,
+     2aa51cbb). Reviewer: NaN is 2.94% of all PIT k1 bars but 13.4% of bars with |z| >= 3 (refreshes fail during large
+     excursions), so the gate removes entries disproportionately. A8's grid differs (time-stop dominated -> more
+     re-entries). P&L of vanished vs appeared trades roughly neutral (-1.71 vs -1.43 corrected-return units).
+  2. **The larger loss comes from the time stop not re-sized, not from the corrected half-life itself.** Common trades'
+     exit transitions (RE-DERIVED): 471 signal_exit -> max_hold, 323 max_hold -> max_hold, 377 signal_exit kept; median
+     half-life at entry 91.2 -> 43.3 bars (reviewer, all trades: 96.0 -> 43.8) under a fixed MAX_HOLD_MULTIPLIER 2.0.
+     Reviewer: common trades -4.08 of the -3.81 summed-return change, all in the 913 trades whose exit changed (+8.35 ->
+     +4.27): winners cut early. Same pattern in k2. This is A8 review finding 1 again. Correct reading: "under the
+     default configuration with its time stop at 2x the (now ~2.2x shorter) half-life, losses are larger" -- not a
+     property of the corrected estimate.
+  3. **Disclosed: the default configuration is mostly stop churn.** 78-81% of trades in every arm exit at the stop, median
+     hold 1 bar; entries can start beyond the 3.5 stop (ENTRY_ZSCORE_MAX None, config.py:778). PIT k1 stop trades sum
+     -11.8 vs net -4.5 -- they set every cell's sign, and S partly measures how many churn trades each selection arm
+     makes (wh k1 8,167 same-era stops vs PIT 5,661). Stated next to "one production configuration".
+  4. X evidence corrected: the relevant change is 1 -> 0 same-era hole-spanning trades per arm (the single 2024-03-22
+     trade of 11-04; X was already 0.002), not A8's 72 -> 0 (different configuration). wh arm still has 5 (k1) / 2 (k2)
+     hole trades, all exiting 1989-1995, outside the era.
+  5. Comparability limits: the bootstrap blocks differ (k1 57 -> 20, k2 9 -> 1), so interval widths are not comparable
+     run to run; the 11-04 capital-sim figures exist only in Development.md / its log (no parquet then).
+- **Reading after review:** still no edge in any cell under the one production configuration; the P&L-basis correction
+  moves the loss toward zero most; the extra loss vs 11-04 is the un-resized time stop cutting winners on ~2x shorter
+  half-lives, plus fewer entries at NaN-half-life bars. Nothing here is a decision input (descriptive).

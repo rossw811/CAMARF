@@ -1,9 +1,9 @@
-## 2026-12-01: P2 pre-registered (cb891c19) and RUN -> SUCCESS, reviewed QUALIFY; edge accounting re-run on A8 code DONE, review RUNNING -- Development.md "Session 2026-12-01"
+## 2026-12-01: P2 pre-registered (cb891c19) and RUN -> SUCCESS, reviewed QUALIFY; edge accounting on A8 code DONE, reviewed QUALIFY -- Development.md "Session 2026-12-01"
 - Ross took all open recommendations: A2 not rerun; P2 AIC lag rule, no trading leg, no bootstrap arm.
 - P2: gated AIC 26 of 92 vs v2c null max 8 (p 0.005) and vs a harsher null matched to real spread autocorrelation
   (max 12-14); Schwert 5 of 92 (p 0.04); BRK 14 of 26. Carry all of these together (decisions file amendment 12-01).
-- Edge accounting (A8 code): every cell <= 0, losses larger (k1 corrected -0.217, k2 -0.123); unexplained trade-count
-  drop is the review's first question. CachyOS idle; git synced with origin.
+- Edge accounting (A8 code), reviewed QUALIFY: every cell <= 0 (k1 corrected -0.217, k2 -0.123); extra loss = un-resized
+  time stop on ~2x shorter half-lives; trade drop = D123 NaN gate (967 of 1,111). CachyOS idle; git synced.
 ## 2026-11-30: E1 v2c DONE; P2 null + size/power DONE on the new family -- Development.md "Session 2026-11-30"
 - P2 power on a one-year test: gated AIC 0.91 at half-life 5, 0.16 at 20, ~0.03 at 60-120 (Schwert far lower).
 - E1 pooled: false share us_us_gated 0.60 (seeds 0.31-1.06), intl 0.36, mixed 0.11; recovery 0.34 of tested plants,
