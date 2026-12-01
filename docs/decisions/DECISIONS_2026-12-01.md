@@ -19,3 +19,7 @@
    strategy_search.seal_trades); the 2026+ data are sealed and unused, kept for a later confirmatory test. Paper wording:
    "under a pre-registered, point-in-time test with calendar holdouts" (sealed period stated separately).
 3. **CachyOS reboot deferred by Ross** (a few hours); the eigendecomposition GPU benchmark waits for it.
+4. **Factual correction to the claim (mine, same day):** the screen's universe is 46,218 WRDS daily series (42,016 CRSP,
+   total return; 4,202 Compustat Global, USD, split-adjusted price only) -- A7 discovery log
+   output/research/_stdout_a7_discovery.log 2026-11-03 17:06:51 -- not the "~44,700-symbol" WRDS + yfinance + Binance
+   universe; yfinance / Binance / IBKR do not enter discovery. Claim text in the outline and draft updated.

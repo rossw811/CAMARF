@@ -5,9 +5,9 @@ can and cannot see (the outline's own rule: "if recovery is low, this section le
 history. Every number cited must be REPLICATED in docs/CLAIMS_REGISTRY.md, with the caveats that travel with it.
 
 **Working title.** What a cointegration screen can see: an end-to-end placebo, a positive control and a sealed,
-pre-registered test of pairs trading on a 44,700-symbol universe.
+pre-registered test of pairs trading on 46,218 US and international series.
 
-**Claim (one sentence).** A point-in-time cointegration screen on a ~44,700-symbol universe can see only fast,
+**Claim (one sentence).** A point-in-time cointegration screen on 46,218 US and international series (WRDS) can see only fast,
 persistent relationships -- it recovers nearly all of those, almost none that last 2-5 years, and none slower than about
 60 days; among US pairs its discoveries are not distinguishable from an end-to-end placebo, and under a pre-registered,
 point-in-time test with calendar holdouts the pairs it selects show no robust edge (2026+ data stay sealed).

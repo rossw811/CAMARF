@@ -8,7 +8,7 @@ text. Not yet drafted: appendices. Bracketed placeholders [N ...] are re-derived
 
 Pairs trading rests on a screen: test many pairs for cointegration, trade the ones that pass. We ask first what such a
 screen can see. Running a point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo
-universes built from the real data of [N] securities, with 880 planted relationships of known speed and duration, we
+universes built from the real data of 46,218 US and international series, with 880 planted relationships of known speed and duration, we
 find that it recovers nearly every fast, persistent relationship that passes its correlation prefilter, few that revert
 over 60 days or more, and 3 of 240 that hold for only two to five years. Among US pairs, its real discoveries cannot be
 distinguished from what the same pipeline produces on the placebo. The test itself is not broken: a pre-registered
@@ -32,7 +32,7 @@ nominal size [secondary source; full text not yet read]. None of these measures 
 false-discovery share of a screen as it is actually run.
 
 We do that for a screen run at scale -- rolling ten-year windows, Benjamini-Hochberg control, liquidity and membership
-gates, on [N] securities across US and international markets -- and then ask whether the pairs it selects can be
+gates, on 46,218 US and international series -- and then ask whether the pairs it selects can be
 traded. The contributions are: (i) an end-to-end placebo of the whole discovery pipeline with planted relationships,
 which measures recovery by speed and duration and the false share of real discoveries (to our knowledge not found in the
 sources we checked); (ii) a correlation-matched null for the test on the screen's own candidates; (iii) a pre-registered
@@ -48,11 +48,12 @@ claims that did not survive, and Section 7 the limitations.
 
 ## 2. Data
 
-The universe merges WRDS CRSP daily data for the US market, Compustat Global for international listings (prices
-converted to US dollars, total return where the vendor's factor is verified), yfinance for symbols WRDS does not cover,
-and Binance for crypto; where sources overlap, WRDS wins. Interactive Brokers data exist only for previously confirmed
-pairs and are excluded from discovery. The daily cache holds [N files / N symbols] series from [first date] to
-2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
+The screen runs on 46,218 daily series from WRDS: 42,016 US listings from CRSP, adjusted for total return, and 4,202
+international listings from Compustat Global, converted to US dollars and adjusted for splits but not dividends (the
+vendor's total-return factor is not verified for them; disclosed). Other sources the project holds (yfinance, Binance,
+Interactive Brokers) do not enter discovery. US pairs are gated on point-in-time S&P 500 membership (2,084 membership
+spells; 26,067 series resolved to CRSP PERMNOs) and every pair on rolling dollar volume of at least $25M. The series run
+from [first date] to 2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
 route such rows to a vault, and the analysis drops anything past the seal.
 
 Price data are cleaned under rules fixed in code and tested: gaps of more than five consecutive missing bars are masked,
