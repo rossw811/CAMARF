@@ -2,7 +2,64 @@
 
 Status: working draft per docs/PAPER_OUTLINE_2026-10-25.md (revision 2026-12-01). Sections are added as their claims
 pass review. Every number carries its claims-registry ID in brackets for checking; the IDs are removed in the final
-text. Sections not yet drafted: abstract, 1, 2, appendices.
+text. Not yet drafted: appendices. Bracketed placeholders [N ...] are re-derived on the production cache before final.
+
+## Abstract (draft)
+
+Pairs trading rests on a screen: test many pairs for cointegration, trade the ones that pass. We ask first what such a
+screen can see. Running a point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo
+universes built from the real data of [N] securities, with 880 planted relationships of known speed and duration, we
+find that it recovers nearly every fast, persistent relationship that passes its correlation prefilter, few that revert
+over 60 days or more, and 3 of 240 that hold for only two to five years. Among US pairs, its real discoveries cannot be
+distinguished from what the same pipeline produces on the placebo. The test itself is not broken: a pre-registered
+yearly version confirms contractually tied share-class pairs well above a placebo null (26 of 92 pair-years against a
+null maximum of 8). Trading the pairs the screen selects under a pre-registered grid of 432 configurations with calendar
+holdouts, no configuration passes the registered criterion (0 of 8 cells), and an accounting of three errors in earlier
+versions of the pipeline shows that none of them had hidden or created an edge. The data after 2025 remain sealed for a
+confirmatory test.
+
+## 1. Introduction
+
+A cointegration screen turns a statistical test into a list of tradable pairs, and the list then gets treated as a set
+of facts. Two questions come before any trading result: what kinds of relationship can the screen detect at all, and how
+much of what it reports would it also report if no relationship existed? The literature mostly answers neither. The
+classic designs select pairs in a formation window and trade them in the next (Gatev, Goetzmann and Rouwenhorst 2006);
+cointegration variants add an Engle-Granger test to a distance ranking (Rad, Low and Faff 2016, who report positive
+returns after costs that shrink after 2009; Do and Faff 2010, 2012, on declining profits). Farago and Hjalmarsson (2019)
+argue that true pairwise cointegration among ordinary stocks is rare and use share-class pairs as their contrast case;
+Clegg (2014) reports that the share of S&P 500 pairs passing a cointegration test each year is close to the test's
+nominal size [secondary source; full text not yet read]. None of these measures the detection power or the
+false-discovery share of a screen as it is actually run.
+
+We do that for a screen run at scale -- rolling ten-year windows, Benjamini-Hochberg control, liquidity and membership
+gates, on [N] securities across US and international markets -- and then ask whether the pairs it selects can be
+traded. The contributions are: (i) an end-to-end placebo of the whole discovery pipeline with planted relationships,
+which measures recovery by speed and duration and the false share of real discoveries (to our knowledge not found in the
+sources we checked); (ii) a correlation-matched null for the test on the screen's own candidates; (iii) a pre-registered
+positive control on share-class pairs, with a placebo Monte Carlo null and measured power, building on Farago and
+Hjalmarsson's use of the same group; (iv) a pre-registered, point-in-time strategy test with the deflated Sharpe ratio
+and probability of backtest overfitting (Bailey and Lopez de Prado 2014; Harvey, Liu and Zhu 2016) over every
+configuration tried; and (v) an accounting of how three errors in earlier versions of the pipeline moved its results.
+
+The screen sees only fast, persistent relationships; its US discoveries are indistinguishable from a placebo; its test
+works on pairs whose tie is contractual; and the pairs it selects show no robust edge. Section 2 describes the data,
+Section 3 the screen and its calibration, Section 4 the strategy test, Section 5 the edge accounting, Section 6 the
+claims that did not survive, and Section 7 the limitations.
+
+## 2. Data
+
+The universe merges WRDS CRSP daily data for the US market, Compustat Global for international listings (prices
+converted to US dollars, total return where the vendor's factor is verified), yfinance for symbols WRDS does not cover,
+and Binance for crypto; where sources overlap, WRDS wins. Interactive Brokers data exist only for previously confirmed
+pairs and are excluded from discovery. The daily cache holds [N files / N symbols] series from [first date] to
+2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
+route such rows to a vault, and the analysis drops anything past the seal.
+
+Price data are cleaned under rules fixed in code and tested: gaps of more than five consecutive missing bars are masked,
+not filled, in every correlation and cointegration calculation; split-level breaks in Compustat Global total-return
+series split the series; securities are identified through content-verified PERMNO maps rather than ticker labels. The
+defects found and fixed along the way, and their effect on earlier results, are listed in one changelog table
+[Appendix].
 
 ## 3. What the screen can see
 
