@@ -31731,3 +31731,28 @@ check and the crash branch.
   Schwert lags only 5 of 92 (p = 0.040); BRK.A/B gives 14 (the other 11 pairs 12 of 69 vs ~0.8 expected); 72% of
   same-claim pair-years are not confirmed in one year." The pre-registration file is not edited; this amendment is
   logged here and in the decisions file.
+
+### Session 2026-12-01 (cont.): edge accounting re-run on the A8 code (post BUG-D123) -- every cell still <= 0 (UNREVIEWED)
+- Chain debug/_tmp_chain_edge_a8_cachyos_20261201.sh, CachyOS at 48ffe201, 09:08-09:41; log
+  logs/latest/latest_run_edge_a8_20261201.log; phase logs logs/edge_a8_{pools,spreads,run,eval}.log; seal audit 0. 11-04
+  outputs kept in output/research/_superseded_edge_20261104/ (incl. results_wholehistory). Design unchanged. Pools = A7's
+  (k1 797, k2 69); PIT spreads = A8's output/results; whole-history spreads rebuilt with the fixed half-life.
+- **Same-era cells (2005-05-16..2025-12-31, equal-notional Sharpe; S P X, 1 = corrected), 11-04 -> now:**
+
+  | pool | 000 | 010 | 100 | 110 | 111 | trades S0 / S1 |
+  |---|---|---|---|---|---|---|
+  | k1 | -2.640 -> **-3.372** | -0.636 -> -0.983 | -2.042 -> -2.661 | -0.028 -> -0.217 | -0.025 -> **-0.217** | 12,049 / 7,959 -> 10,338 / 7,100 |
+  | k2 | -0.549 -> **-0.882** | -0.198 -> -0.435 | -0.861 -> -0.969 | -0.061 -> -0.123 | -0.053 -> **-0.123** | 812 / 683 -> 750 / 645 |
+
+  X now changes nothing (x0 = x1 exactly): no same-era trade spans a > 5-day hole any more (A8: unrealizable_gap 72 ->
+  0). Mean trade return, k1 corrected (111) -0.00008 -> -0.00064; k2 -0.00067 -> -0.00143.
+- Shapley (same era, joint block bootstrap): k1 S 0.739 [0.336, 1.118], P 2.417 [1.751, 3.108], X 0 (block 20; was S
+  0.603, P 2.010, block 57); k2 S 0.113 [-0.182, 0.397], P 0.646 [0.170, 1.131], X 0 (block 1; was S -0.087, P 0.578).
+- Capital-sim ($100k, dollar, holes dropped; edge_accounting_capsim_k{1,2}.parquet): wh k1 own -0.27 (2,489 of 18,601),
+  same era -0.44 (2,008 of 10,309); PIT k1 own -0.28 (1,740 of 7,100), same era -0.27 (1,703); wh k2 own -0.17, same era
+  -0.41 (697 of 749); PIT k2 own / same era -0.07 (523 / 521 of 645). 11-04 (corrected same-era book): wh k1 -0.21, wh
+  k2 -0.40, PIT k1 -0.10, PIT k2 -0.22.
+- Reading (descriptive, development data): still no edge in any cell; the corrections still move a loss toward zero,
+  the P&L basis most; with the fixed half-life the losses are larger. Open point for the review: PIT k1 trades FELL
+  (7,959 -> 7,100) while A8's strategy search saw trades rise +19% under the same fix (different configurations:
+  Config.BACKTEST defaults here vs the registered grid) -- needs explaining before the numbers are cited.
