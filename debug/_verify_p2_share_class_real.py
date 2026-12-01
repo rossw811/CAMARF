@@ -58,6 +58,19 @@ def main():
             mutant_caught = mut.get(("kept", "fixed_adf")) != want[("kept", "fixed_adf")]
             check("3. mutant (BH at 10%, kept family) differs from the null's count", mutant_caught,
                   f"mutant {mut} vs {want[('kept', 'fixed_adf')]}")
+        if seed == 20261024:
+            # 2026-12-01 (adversarial review, finding 6): counts alone could match by chance; the 5-seed size/power run
+            # saved per-pair-year p-values for the same family -- the real-run procedure must reproduce each one
+            P = parquet_io.read_parquet(os.path.join(pp.OUT, "p2_placebo_power_null.parquet"))
+            P = P[(P.seed == seed) & P.family.isin(m.FAMS) & P.test.isin(["fixed_adf", "fixed_adf_schwert"])]
+            R = m.run_tests(LP, fams, tests=("fixed_adf", "fixed_adf_schwert"))
+            k = ["family", "test", "year", "symbol_a", "symbol_b"]
+            J = R.merge(P, on=k, suffixes=("", "_saved"), how="outer", indicator=True)
+            same = (J["_merge"] == "both").all() and np.allclose(J.pvalue, J.pvalue_saved, equal_nan=True, rtol=0,
+                                                                 atol=1e-12) and (J.rejected == J.rejected_saved).all()
+            check("4. seed 20261024: per-pair-year p-values and BH flags = the 5-seed run's saved rows", same,
+                  f"rows {len(J)}, unmatched {int((J['_merge'] != 'both').sum())}, "
+                  f"max |dp| {np.nanmax(np.abs(J.pvalue - J.pvalue_saved)):.2e}")
     c = D[(D.family == "gated") & (D.test == "fixed_adf")]["confirmed"].to_numpy()
     p8, p7 = m.mc_p(8, c), m.mc_p(7, c)
     toy = m.mc_p(3, np.array([0, 3, 5, 1]))

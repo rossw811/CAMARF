@@ -87,3 +87,12 @@ check 12 fails on the old code, 12/12 on the new); A2 has NOT been rerun.
    committed before any trading result).
 4. **No wild-bootstrap arm for P2** (the same-arm placebo null absorbs the over-rejection the placebo reproduces; the
    volatility-clustering gap stays a disclosed caveat).
+
+### Amendment 2026-12-01 (after the real P2 run and its independent review: QUALIFY) -- presentation only
+The pre-registered result stands (gated AIC C_real = 26 of 92, MC p = 0.005 against the v2c placebo null). The review
+showed the placebo carries about half the real spreads' negative lag-1 autocorrelation (-0.106 vs -0.249, re-derived),
+which the pre-registered caveat did not name. Every report of P2 therefore states: the p-value is against the v2c
+placebo; a harsher parametric null matched to that autocorrelation and to t4-GARCH clustering gives max 12-14, which
+26 still clears; Schwert lags give 5 of 92 (p = 0.040); BRK.A/B supplies 14 of the 26 (the other pairs 12 of 69 vs ~0.8
+expected under the same-family null); 72% of same-claim pair-years are not confirmed within one year. Details:
+Development.md "Session 2026-12-01".

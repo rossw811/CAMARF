@@ -31695,3 +31695,39 @@ check and the crash branch.
   too narrow; C_real is 3x the null max, which a modestly wider null would not close. Schwert (better-sized, much lower
   power) only just clears its own 95th percentile.
 - NOT yet "confirmed": independent adversarial review dispatched next (CLAUDE.md verification loop step 3).
+- **Independent review (adversarial-reviewer, read-only, own scripts in /tmp on CachyOS): QUALIFY.** The pre-registered
+  test passes, reproducibly and after the pre-registration commit (cb891c19 08:34:34, script 0abce740 08:45:13, outputs
+  08:45:49); no data defect. Findings, with what I re-derived myself:
+  1. **The placebo null misses about half the real spreads' short-run dynamics, not only volatility clustering.**
+     Median lag-1 autocorrelation of daily spread changes, gated pair-years: real -0.249 vs placebo (seed 20261024)
+     -0.106; BRK.A/B -0.446 vs -0.202 (RE-DERIVED, same numbers). Reviewer also: mean ACF of |spread change| lags 1-10
+     0.056 vs 0.025; median AIC lag 3 vs 1. The pre-registration's caveat named only volatility clustering and called
+     the negative autocorrelation (-0.13 on the placebo) minor -- real is ~2x. So MC p = 0.005 is "against the v2c
+     placebo", not a calibrated p. Bound: a harsher parametric null (random-walk spread, MA(1) theta -0.63 ~ BRK's
+     -0.45 ACF, GARCH(1,1) t4, 252 bars, the real per-year gated sizes 1-8 summing to 92, BH 5% per year, 200 draws)
+     gives C median 5, 95th 10, max 14 (reviewer) / 5, 10, 12 (my rerun, seed 20261201; single-test size 11.5% at 5%
+     per reviewer). 26 clears it. Conservative: part of the real negative autocorrelation may itself be mean reversion.
+  2. **Arm dependence:** Schwert (better sized, low power) 5 of 92 vs its null 95th 4 / max 6, p = 0.040. The success
+     rests on AIC's short lags, where finding 1's gap bites. Carry both numbers with any headline.
+  3. **Concentration:** BRK.A/B 14 of 23. Same-family benchmark for the rest (replaces my "old 69-testable family's
+     max 8", which was a different family): the 5-seed null has 4 BH rejections in 345 non-BRK gated pair-years ->
+     ~0.8 expected in 69, vs 12 observed (RE-DERIVED).
+  4. Data integrity clean: BRK.A and BRK.B are different series (daily corr 0.91-0.99, yearly spread range 1.2-8%);
+     no jump at the 2010 B split (largest 2010 spread move 1.5%); BRK.A zero-return share <= 9% (2001), 0-1.2% from
+     2010; HEI clean. p-values like 6.7e-26 (2008) are MacKinnon tail extrapolations -- never quote them. Slope 1 +
+     intercept is right for same-claim classes (A converts to 1,500 B).
+  5. **Low recall:** only 28% of gated pair-years confirm; TFCFA/TFCF 0/11, UA/UAA 0/5, GOOG/GOOGL 1/9, FOXA/FOX 0/4.
+     Consistent with the planted power (0.16 at a 20-day half-life): the test beats its null, but a one-year
+     non-rejection elsewhere stays largely uninformative -- state that next to the success.
+  6. Same procedure as the null CONFIRMED; weak spot was count-only comparison -> verify check 4 added: on seed
+     20261024 the real-run procedure reproduces the 5-seed run's saved per-pair-year p-values and BH flags for all
+     2,032 rows (gated + kept x AIC + Schwert), max |dp| 0. Verify 5/5 on CachyOS.
+  7. Reproducibility wart: CachyOS's git was at 8ac06970 with the run script untracked (dependency files hash-matched
+     63b4f1b7). Fixed: CachyOS fast-forwarded to origin/main after this entry (see next line). Membership / ADV gate are
+     decided at Dec 31 of the test year (conditions on survival through it) -- identical in the null, no bias here.
+- **Reading (amends the presentation, not the pre-registered result):** "P2 succeeds as pre-registered: gated AIC
+  26 of 92 confirmed pair-years vs the v2c placebo null (max 8, MC p = 0.005) and vs a harsher parametric null matched
+  to the real spreads' negative autocorrelation and fat-tailed volatility clustering (max 12-14). Qualifications:
+  Schwert lags only 5 of 92 (p = 0.040); BRK.A/B gives 14 (the other 11 pairs 12 of 69 vs ~0.8 expected); 72% of
+  same-claim pair-years are not confirmed in one year." The pre-registration file is not edited; this amendment is
+  logged here and in the decisions file.
