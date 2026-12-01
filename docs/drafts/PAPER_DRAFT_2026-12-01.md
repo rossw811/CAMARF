@@ -6,17 +6,19 @@ text. Not yet drafted: appendices. Bracketed placeholders [N ...] are re-derived
 
 ## Abstract (draft)
 
-Pairs trading rests on a screen: test many pairs for cointegration, trade the ones that pass. We ask first what such a
-screen can see. Running a point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo
-universes built from the real data of 46,218 US and international series, with 880 planted relationships of known speed and duration, we
-find that it recovers nearly every fast, persistent relationship that passes its correlation prefilter, few that revert
-over 60 days or more, and 3 of 240 that hold for only two to five years. Among US pairs, its real discoveries cannot be
-distinguished from what the same pipeline produces on the placebo. The test itself is not broken: a pre-registered
-yearly version confirms contractually tied share-class pairs well above a placebo null (26 of 92 pair-years against a
-null maximum of 8). Trading the pairs the screen selects under a pre-registered grid of 432 configurations with calendar
-holdouts, no configuration passes the registered criterion (0 of 8 cells), and an accounting of three errors in earlier
-versions of the pipeline shows that none of them had hidden or created an edge. The data after 2025 remain sealed for a
-confirmatory test.
+Pairs trading rests on a screen: test many pairs for cointegration, trade the ones that pass. The studies we
+checked report what such screens find, not what they can find or how much of it would appear by chance. We measure
+both. Running a
+point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo universes built from the
+real data of 46,218 US and international series, with 880 planted relationships of known speed and duration, we find
+that it recovers 57% of planted relationships with a 5-day half-life and 84% at 20 days, 13% at 60 days, and 3 of 240
+that hold for only two to five years. Among US pairs, its real discoveries cannot be distinguished, across five placebo
+seeds, from what the same pipeline produces with no long-run ties at all. Trading the pairs the screen selects under a
+pre-registered grid of 432 configurations with calendar holdouts, no configuration passes the registered criterion (0 of
+8 cells); the grid's holding limits were not re-sized after a half-life correction, and it was re-run several times as
+defects were fixed, so the result is specific to the registered rules. Of three errors found in earlier versions of the
+pipeline, one -- trades booked across multi-year price holes -- had created an apparent edge. Data from 2026 on remain
+sealed.
 
 ## 1. Introduction
 
@@ -25,7 +27,8 @@ of facts. Two questions come before any trading result: what kinds of relationsh
 much of what it reports would it also report if no relationship existed? The literature mostly answers neither. The
 classic designs select pairs in a formation window and trade them in the next (Gatev, Goetzmann and Rouwenhorst 2006);
 cointegration variants add an Engle-Granger test to a distance ranking (Rad, Low and Faff 2016, who report positive
-returns after costs that shrink after 2009; Do and Faff 2010, 2012, on declining profits). Farago and Hjalmarsson (2019)
+returns after costs and fewer trading opportunities from 2009; Huck and Afawubo 2015 report high and stable returns for
+a cointegration method on the S&P 500; Do and Faff 2010, 2012, on declining profits). Farago and Hjalmarsson (2019)
 argue that true pairwise cointegration among ordinary stocks is rare and use share-class pairs as their contrast case;
 Clegg (2014) reports that the share of S&P 500 pairs passing a cointegration test each year is close to the test's
 nominal size [secondary source; full text not yet read]. None of these measures the detection power or the
@@ -38,11 +41,13 @@ which measures recovery by speed and duration and the false share of real discov
 sources we checked); (ii) a correlation-matched null for the test on the screen's own candidates; (iii) a pre-registered
 positive control on share-class pairs, with a placebo Monte Carlo null and measured power, building on Farago and
 Hjalmarsson's use of the same group; (iv) a pre-registered, point-in-time strategy test with the deflated Sharpe ratio
-and probability of backtest overfitting (Bailey and Lopez de Prado 2014; Harvey, Liu and Zhu 2016) over every
-configuration tried; and (v) an accounting of how three errors in earlier versions of the pipeline moved its results.
+(Bailey and Lopez de Prado 2014) and the probability of backtest overfitting (Bailey, Borwein, Lopez de Prado and Zhu
+2017) over every configuration tried, in the spirit of Harvey, Liu and Zhu's (2016) multiple-testing critique; and (v) an
+accounting of how three errors in earlier versions of the pipeline moved its results.
 
-The screen sees only fast, persistent relationships; its US discoveries are indistinguishable from a placebo; its test
-works on pairs whose tie is contractual; and the pairs it selects show no robust edge. Section 2 describes the data,
+The screen sees only fast, persistent relationships; across five placebo seeds its US discoveries are indistinguishable
+from a placebo; a yearly version of its test detects pairs whose tie is contractual; and under the registered trading
+rules the pairs it selects show no robust edge. Section 2 describes the data,
 Section 3 the screen and its calibration, Section 4 the strategy test, Section 5 the edge accounting, Section 6 the
 claims that did not survive, and Section 7 the limitations.
 
@@ -57,8 +62,9 @@ from [first date] to 2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (in
 route such rows to a vault, and the analysis drops anything past the seal.
 
 Price data are cleaned under rules fixed in code and tested: gaps of more than five consecutive missing bars are masked,
-not filled, in every correlation and cointegration calculation; split-level breaks in Compustat Global total-return
-series split the series; securities are identified through content-verified PERMNO maps rather than ticker labels. The
+not filled, in every correlation and cointegration calculation; Compustat Global prices are converted from quotation
+units to per-share prices, and any one-day move above 5x that remains splits the series into separate segments; trades
+spanning a multi-day price hole are excluded as unexecutable; securities are identified through content-verified PERMNO maps rather than ticker labels. The
 defects found and fixed along the way, and their effect on earlier results, are listed in one changelog table
 [Appendix].
 
@@ -99,32 +105,41 @@ tail rate with the real screen's, the estimated false share of real windows pass
 0.21-0.51 across seeds) for international pairs and 0.11 (0.05-0.18) for pairs with one leg in each market. For US pairs
 under the liquidity and index gates it is 0.60 (0.23-0.97): the real US tail rate lies inside the range of the five
 placebo seeds, so with five seeds the US discoveries cannot be distinguished from what the placebo produces with no
-long-run ties at all. The estimate treats every real window as null, so it is an upper-bound-style figure; against that,
-the placebo carries less volatility clustering than real data and about half the real spreads' short-run negative
-autocorrelation, both of which raise rejection rates under the null, so the true false shares may be higher still.
+long-run ties at all. Two biases act in opposite directions and their net is unknown: the estimate treats every real
+window as null, which overstates the false share; the placebo carries less volatility clustering than real data and
+about half the real spreads' short-run negative autocorrelation, both of which raise rejection rates under the null, so
+the placebo's tail rate -- and with it the false share -- may be understated. Five seeds also make the US interval wide;
+the result is a failure to distinguish, not a demonstration that the US discoveries are all false.
 
 ### 3.3 A correlation-matched null for the test itself
 
 The placebo calibrates the whole pipeline; a narrower question is whether the Engle-Granger test, applied to pairs that
 already passed the correlation prefilter, rejects more often on real data than on correlated pairs with no long-run tie
-[C-013]. On a uniform sample of 298 of the daily screen's candidates, a joint block bootstrap of each pair's returns --
+[C-013]. This check runs on the descriptive full-sample ten-year screen, not the rolling one of Section 3.1. On a
+uniform sample of 298 of that screen's correlation-prefiltered candidates, a joint block bootstrap of each pair's returns --
 which keeps their correlation and destroys any cointegration -- gives the test a size of 3.15% (2.35-4.09) at nominal
 5%. On real data the screen rejects 5.71% of 66,718 candidate pairs, 1.4 to 2.4 times the null. The excess sits entirely
 between p = 0.01 and 0.05; below 0.01 the real rate equals the null's. True fast relationships would put most of their
 rejections below 0.01 (75-95% at half-lives of 10-40 days in the same experiment), so this mild excess looks more like
-slow ties or a residual mis-calibration of the null than like a hidden set of tradable pairs. It says nothing about the
-far tail where the screen's actual cutoff lies.
+slow ties or a residual mis-calibration of the null than like a hidden set of tradable pairs. The excess is also
+sensitive to the null: an independent reviewer's sign-flip null that keeps each pair's volatility path gives a size of
+4.09% (3.09-5.17), an excess of only 1.1 to 1.85 times (reviewer's computation, not yet reproduced by us), and the
+bootstrap keeps about three quarters of the real spreads' lag-1 autocorrelation. No null draw reaches below p = 0.001,
+so this says nothing about the far tail where the screen's actual cutoff lies.
 
 ### 3.4 A positive control: share classes
 
-A screen that finds almost nothing raises the obvious objection that the test is broken. The cleanest check uses pairs
-whose tie is contractual: two share classes of one company with the same claim on dividends and liquidation, the
+A screen that finds almost nothing raises the objection that the test is broken. For the screen itself the answer is the
+placebo: it finds 92 of 92 planted 5-day relationships that reach the test. The share-class control asks a narrower
+question -- whether the underlying stationarity test, in a simpler yearly form, detects ties that exist by contract. It
+does not validate the screen as run: the screen excludes same-company pairs and tests ten-year windows at a far stricter
+cutoff. The cleanest pairs for this purpose are those whose tie is contractual: two share classes of one company with the same claim on dividends and liquidation, the
 calibration group Farago & Hjalmarsson (2019) used for the same reason. We pre-registered a yearly version of the test
 (slope fixed at one, Benjamini-Hochberg within each year, a placebo Monte Carlo null of the identical procedure) before
 computing any real statistic [C-011]. On the 12 liquid same-claim pairs of 2000-2024 (92 testable pair-years), it
 confirms 26 pair-years; 199 placebo rebuilds give a median of 3 and a maximum of 8 (Monte Carlo p = 0.005), and a harsher
 parametric null matched to the real spreads' autocorrelation and fat-tailed volatility clustering gives a maximum of
-12-14. The test can see a tight tie.
+12-14. The yearly test can see a tight tie.
 
 The control also shows the limits. Berkshire Hathaway's two classes supply 14 of the 26 (the other eleven pairs 12 of
 69, against about one expected by chance). With a lag rule that holds its size better, the count falls to 5 (p = 0.04).
@@ -152,7 +167,18 @@ with $0.005 per share plus 5 bps per side, and a portfolio-level capital simulat
 
 A configuration counts as a signal only if, in every split, its holdout Sharpe is positive, its deflated Sharpe ratio
 (Bailey & Lopez de Prado 2014) over the development period is at least 0.95, and its probability of backtest
-overfitting (CSCV, 16 blocks) is below 0.20. Anything less is reported as "no robust signal".
+overfitting (CSCV, 16 blocks; Bailey, Borwein, Lopez de Prado and Zhu 2017) is below 0.20. Anything less is reported as
+"no robust signal". Two departures from the textbook deflated Sharpe ratio are disclosed: it uses the selected
+configuration's development Sharpe from daily P&L without the capital limit (selection uses the capital-limited
+score), and the variance of Sharpe ratios across trials is taken over one pool's 216
+configurations while N = 432.
+
+Two properties of the registered pool rule (a pair enters once it has k rejected windows at some month-end and is never
+removed) also qualify the test. The pool forms in a burst: 474 of the 759 k1 pairs of the first point-in-time pool
+became eligible in 2018, when new windows loosened the as-of cutoff, so the 50/50 and 60/40 splits are developed on
+about 120-170 earlier pairs. And pairs stay after they stop being confirmed -- under the final family 338 of those 759
+have no rejected window -- so with about 260 monthly looks the pool's false discovery rate is not 5%. Both dilute the
+pool; the verdict reads "no signal under this pool rule".
 
 All evaluation ends on 2025-12-31. Data from 2026-01-01 onward are sealed at the data layer -- no live cache holds a
 sealed row, and the search drops any trade that touches one -- and are kept for a later confirmatory test. The holdouts
@@ -169,7 +195,7 @@ bias-corrected estimate, has positive k2 holdouts in all four splits (0.07 to 0.
 most 0.15 and overfitting probabilities of 0.23 to 0.64; that is not evidence of skill.
 
 Two features of the run qualify what it tests. First, the amendment that produced this result corrected the rolling
-half-life estimator, which shortened the estimated half-lives roughly fourfold. The registered maximum-holding
+half-life estimator; measured per k1 trade taken, the half-life at entry fell from 117 to 30 days, about fourfold. The registered maximum-holding
 multipliers were deliberately not re-sized, so most trades now end at the time stop (k1: 62% of exits, up from 27%).
 The result therefore holds for the registered grid; a grid re-sized to the corrected half-lives would be a new,
 separately registered family and has not been tested. Second, this was not a single look. The same grid has been run
@@ -180,37 +206,50 @@ verdict, and the deflated Sharpe ratio counts the 432 trials of one pass, not al
 
 Re-deciding pool membership monthly rather than holding a pair from its entry date (Amendment 6) does not change the
 verdict: 0 of 8 cells pass, and every deflated Sharpe ratio is at most 0.07 with the combined family of 864 trials
-[C-006].
+[C-006]. This sensitivity ran on an earlier version of the code and pools (759 and 64 pairs, before the last three
+defect fixes) and has not been repeated on the current ones.
 
 ## 5. Edge accounting
 
-Earlier versions of this pipeline did report profitable pairs. Three errors were found in them: pairs selected with
-full-history information (S), P&L measured in spread units under a drifting hedge rather than in dollars at the entry
-hedge (P), and trades kept across multi-day price holes that could not have been executed (X). To see whether any of
-these errors had been producing an edge, we run all 2 x 2 x 2 combinations of old and corrected choices on the same
-pools and one production configuration, and attribute the change in Sharpe ratio to each factor with Shapley values and
-a joint stationary block bootstrap (design registered before the first run: docs/EDGE_ACCOUNTING_DESIGN_2026-10-25.md).
+Earlier versions of this project reported profitable pairs. The earliest, on a different data source (yfinance, mostly
+hourly bars) and 23-26 pairs, reported an out-of-sample Sharpe ratio of about 5.2; that pipeline is not reconstructed
+here, and this section does not explain that figure. In the
+current daily pipeline three errors were found: pairs selected with full-history information (S), P&L measured in
+spread units under a drifting hedge rather than in dollars at the entry hedge (P), and trades kept across multi-day
+price holes that could not have been executed (X). One of them is known to have created an apparent edge: in an
+intermediate pass of the strategy test (Amendment 4), the second pool's near-universal positive holdouts came mostly from
+one international pair, one of whose trades was carried through an 810-day hole in its prices and booked a gain of more
+than twice its notional; without the top five pairs the share of positive configurations fell from 84% to 1% (80/20
+split).
 
-There is no edge to account for. In the common era 2005-2025, every one of the eight combinations loses money, in both
-pools [C-009]:
+To measure how S, P and X move results on the current pools, we run all 2 x 2 x 2 combinations of old and corrected
+choices with one production configuration, and attribute the change in Sharpe ratio to each factor with Shapley values
+and a joint stationary block bootstrap (design registered before the first run: docs/EDGE_ACCOUNTING_DESIGN_2026-10-25.md).
+That configuration is the backtester's default, not one of the registered grid's: it does not cap entries at the stop
+level, so it is not the rule tested in Section 4.
+
+In the common era 2005-2025, every one of the eight combinations loses money, in both pools [C-009]:
 
 | pool | all old | P corrected only | S corrected only | all corrected |
 |---|---|---|---|---|
 | k1 | -3.37 | -0.98 | -2.66 | -0.22 |
 | k2 | -0.88 | -0.44 | -0.97 | -0.12 |
 
-(equal-notional daily Sharpe; correcting X changes no cell, because no trade in this era spans a hole once the other
-choices are fixed.) Correcting the P&L basis moves the loss toward zero the most (Shapley value 2.42, 95% interval
-[1.75, 3.11] in k1; 0.65 [0.17, 1.13] in k2); correcting selection adds 0.74 [0.34, 1.12] in k1 and an amount
-indistinguishable from zero in k2. The errors made a losing strategy look worse in spread units, not better; they did not
-hide or create an edge. A capital-constrained replay of the corrected point-in-time book gives Sharpe ratios of -0.27
-(k1) and -0.07 (k2).
+(equal-notional daily Sharpe.) Correcting X changes no cell: by the time of this run the series had already been split
+at their holes, so almost no trade in this era spans one. The factorial therefore cannot estimate X's effect; the
+Amendment 4 episode above is the evidence on it. Correcting the P&L basis moves the loss toward zero the most (Shapley
+value 2.42, 95% interval [1.75, 3.11] in k1; 0.65 [0.17, 1.13] in k2); correcting selection adds 0.74 [0.34, 1.12] in
+k1 and an amount indistinguishable from zero in k2. Under this configuration, S and P made a losing book look worse, not
+better. A capital-constrained replay of the corrected point-in-time book gives Sharpe ratios of -0.27 (k1) and -0.07
+(k2).
 
 Three caveats go with these numbers. The production configuration is dominated by stop-outs: 78-81% of trades in every
 cell exit at the stop, with a median hold of one bar, because entries are not capped and most start at or beyond the
 stop level (72% of the corrected k1 book's entries). These trades set the sign of every cell, and the selection factor
-partly measures how many of them each selection rule produces. The corrected half-life is about half as long as the old
-one, and the configuration's time stop, set at twice the half-life, was not re-sized; much of the larger loss relative
+partly measures how many of them each selection rule produces. A book dominated by immediate stop-outs is a poor
+instrument for detecting an edge, so this section shows how the errors moved this configuration's results, not that
+the pairs carry no edge. On this configuration's trades the corrected half-life is about half as long as the old
+one (the fourfold figure in Section 4.2 is for the grid's trades), and the configuration's time stop, set at twice the half-life, was not re-sized; much of the larger loss relative
 to the previous run comes from winners cut short by that stop, not from the corrected estimate itself. And a failed
 half-life estimate now blocks entry, removing about one trade in seven, mostly at extreme deviations.
 
@@ -241,27 +280,40 @@ S&P 400/600 constituents, and pairs whose legs are still S&P 500 members confirm
 Mantel-Haenszel odds ratio 1.60, 95% interval 1.27-2.01). The direction of the bias is toward more discoveries among
 survivors.
 
-**Multiple looks.** The strategy grid was run at least seven times as defects were fixed, each time with earlier
-outcomes known. Every pass gave the same verdict, but the deflated Sharpe ratio counts one pass's 432 trials; the
-sealed 2026+ data are the clean test still to come.
+**Multiple looks, and which errors get found.** The strategy grid was run at least seven times as defects were fixed,
+each time with earlier outcomes known. Every pass gave the same verdict, but the deflated Sharpe ratio counts one pass's
+432 trials. For a null result the larger risk runs the other way from overfitting: two of the defects (trades across price holes;
+pool membership set with whole-history information) were found because results looked too good, so errors that inflate returns were hunted harder than errors that deflate
+them, and the last fix left a holding limit that biases against an edge (Section 4.2). The sealed 2026+ data are the
+only period no pass has seen, but about one year of daily data cannot tell a Sharpe ratio near zero from a modest
+positive one; it can refute a large edge, not confirm a null.
+
+**Costs.** Every reported Sharpe is after $0.005 per share plus 5 bps per side; we do not report gross-of-cost results,
+so "no edge" and "an edge smaller than these costs" are not separated. Borrow costs, short-sale constraints and the
+non-synchronous closes of international legs are not modelled.
 
 **Placebo realism.** Both nulls preserve correlation and market-wide volatility states, but neither reproduces all of
 the real spreads' short-run structure: the end-to-end placebo carries about half of their negative lag-1
 autocorrelation and less volatility clustering, and the correlation-matched bootstrap about three quarters of the
-autocorrelation. Both raise rejection rates on real data under the null, so our false-share estimates may be low and the
-positive control's margin smaller than the placebo suggests (it survives a harsher parametric null).
+autocorrelation. Both raise rejection rates on real data under the null, so the placebo's tail rates may be low (the
+false-share estimate also treats every real window as null, which pushes the other way; Section 3.2) and the positive
+control's margin smaller than the placebo suggests (it survives a harsher parametric null).
 
-**What the strategy test covers.** One production configuration underlies the edge accounting, and it is dominated by
-immediate stop-outs. The registered grid's time stops were not re-sized after the half-life estimator was corrected. A
-different trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs
-selected this way carry an edge that the registered rules can harvest.
+**What the strategy test covers.** One production configuration underlies the edge accounting; it is not one of the
+registered grid's and is dominated by immediate stop-outs. The registered grid's time stops were not re-sized after the
+half-life estimator was corrected. Trading results are not reported separately for US, international and mixed pairs,
+although Section 3.2 finds the US discoveries indistinguishable from the placebo and the others above it. A different
+trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs selected this way
+carry an edge that the registered rules can harvest.
 
 **Data.** Licensed academic data only (WRDS CRSP and Compustat Global); the screen does not use the project's free
 sources. The 4,202 Compustat Global series are split-adjusted prices without dividends, so international spreads drift
 by any dividend-yield difference between the legs; US series are total return. Results are computed on one machine's
 cache, documented file by file.
 
-**AI-assisted development.** The code and analysis were developed with an AI coding assistant under a
-maker-is-not-checker rule: every headline number in this paper was re-derived by a separate review agent instructed to
-break it, and then re-derived again by the author's process before it was registered. Several of those reviews changed
-the claims (Sections 3.2-3.4, 6); the review record is in the repository.
+**AI-assisted development.** The code and analysis were written with an AI coding assistant, which also ran the
+analyses. Under a maker-is-not-checker rule, each headline result was given to a separate AI review agent instructed to
+break it, and the assistant re-derived the reviewer's findings before a claim was registered; where a reviewer's
+computation was not reproduced it is marked as such (Section 3.3). The author directed the research questions and
+approved every methodological decision; the arithmetic was checked by AI agents, not by hand. Several reviews changed
+the claims (Sections 3.2-3.4, 5, 6); the review record is in the repository.

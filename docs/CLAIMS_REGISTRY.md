@@ -303,6 +303,11 @@ The C-entries below are claims re-derived one by one on current data.
   hedge, X trades across > 5-day holes kept vs dropped), every cell's same-era (2005-05-16..2025-12-31) equal-notional
   Sharpe is <= 0. The corrections move a loss toward zero rather than revealing or removing an edge; the P&L basis moves
   it most. There is no edge for the decomposition to explain.
+  **QUALIFIED by the 2026-12-01 council (docs/reviews/COUNCIL_2026-12-01_paper_draft.md, finding 1-2; re-derived):**
+  citable only as "under the backtester's default configuration (ENTRY_ZSCORE_MAX None, config.py:778; not the
+  registered grid's entry cap, strategy_search.py:76; 78-81% stop-outs), S and P made a losing book look worse". Not
+  citable: "no edge to account for", "none of the errors hid or created an edge" -- X created the Amendment 4 k2 edge
+  (C-006 above) and is not estimable in this factorial.
 - **Falsification:** any cell with a same-era Sharpe > 0, or a Shapley interval for P that includes 0, on the same
   pools, configuration and spans.
 - **CURRENT numbers (re-run on the A8 code, post BUG-D123 rolling half-life; 2026-12-01; REPLICATED -- independent
@@ -378,6 +383,9 @@ The C-entries below are claims re-derived one by one on current data.
   calmer, more liquid decades of each pair's history.
 
 ## C-011 — P2 share-class positive control: the yearly fixed-hedge test finds same-claim share classes above its placebo null (2026-12-01)
+- **Scope (2026-12-01 council, finding 3; re-derived):** validates the yearly fixed-slope ADF, not the screen as run (a
+  2,520-bar two-direction EG at ~2e-5 that excludes same-company pairs). Not citable as "the screen's test is not
+  broken"; the screen's own validation is C-012's planted half-life-5 recovery (92 of 92 tested).
 - **Claim (pre-registered, docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md, committed cb891c19 and pushed before any
   real statistic):** on the gated (both legs ADV >= $25M on Dec 31) same-claim share-class family, 2000-2024 (12 pairs,
   92 testable pair-years), the yearly fixed-hedge ADF (slope 1, constant, AIC lags) with BH 5% per year confirms
