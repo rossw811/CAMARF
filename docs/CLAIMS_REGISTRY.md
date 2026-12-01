@@ -406,3 +406,27 @@ The C-entries below are claims re-derived one by one on current data.
   not about (conversion rights, index-weight arbitrage by passive funds, buybacks in one class) in a way that makes them
   stationary only in years with heavy arbitrage activity -- then "the test can see a true tie" generalises poorly to
   economically motivated pairs without such a mechanical bound.
+
+## C-012 — E1 end-to-end placebo: what the screen can and cannot find, and how much of what it finds is false (2026-12-01)
+- **Claim (descriptive):** on a placebo universe built from the real data with no long-run ties (E1 v2c, 5 seeds), plus
+  planted relationships, the production discovery pipeline (correlation prefilter, rolling 2,520-bar Engle-Granger,
+  BH ~2e-5, liquidity and membership gates) (a) finds fast persistent relationships when they pass the prefilter
+  (k1, found | tested: half-life 5 1.00, 20 0.99; whole pipeline 0.575 / 0.844, the losses at the prefilter, worse for
+  wider spreads); (b) does not detect slow ones at this window and cutoff (HL 60 0.13, HL 120 0.01 of all plants);
+  (c) finds almost no episodic (2-5 year) relationships (3 of 240, all 5-year episodes); (d) estimated false share of
+  real windows at the cutoff: international 0.36 [0.21, 0.51], mixed 0.115 [0.05, 0.18], US-gated 0.60 [0.23, 0.97] --
+  the US-gated arm's real tail rate (4.96e-4) lies inside the placebo seeds' range (1.53-5.24e-4), so its real
+  rejections are not distinguishable from the null; international and mixed exceed every seed.
+- **Falsification:** a re-score with the plants or placebo rebuilt showing episodic recovery materially above ~1%, or
+  the US real tail rate clearly above the placebo seed range with more seeds.
+- **Reproduce (CachyOS):** `bash debug/_tmp_chain_e1_v2c_20261112.sh` (seeds 20261024-28; ~11 h discovery each) ->
+  ~/CAMARF_e1_runs/v2c_seed<seed>/_e1_score_{recovery,false_share,placebo_rates,pool}.parquet; code
+  research/placebo_discovery_e1.py (score() line ~560-621). Seeds ran on 27dd8651c (1-2), 1fcb50e34 (3), 8ac069709
+  (4-5); only change sample_paths() split from build() (same RNG order).
+- **Status: REPLICATED with corrections** (independent review 2026-12-01 QUALIFY; every figure re-derived). Counts: 880
+  plants (176 per seed: 128 persistent, 48 episodic), 703 tested, scored separately for the k1 and k2 pools -- never
+  "1,760". False-share intervals are between-seed (t, 4 df); the estimator treats every real window as null
+  (upper-bound style). Open: the real comparison run's code version not independently confirmed.
+- **Market-structure reading:** fails if the placebo's structure is unrealistic for the arms: it carries less volatility
+  clustering and about half the real spreads' negative autocorrelation (C-011 review), both of which raise real-data
+  rejection rates under the null -- so the false shares may be understated, most for the arm closest to its limit (US).

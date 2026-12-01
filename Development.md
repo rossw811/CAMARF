@@ -31794,3 +31794,34 @@ check and the crash branch.
   2026-11-30 13:18 installed kernel 7.3.6-3 + NVIDIA 620.73.04 userspace; the running kernel is still 7.3.4 with the
   620.70.06 module (its module directory is gone). Fix = reboot into 7.3.6 (gpu-unlock DKMS already built for 7.3.6 and
   7.4-rc4). Not done by me (Ross's machine; watchdog not armed). Rerun the benchmark after the reboot.
+
+### Session 2026-12-01 (cont.): E1 v2c pooled result -- independent review QUALIFY; recovery reading CORRECTED
+Review (adversarial-reviewer, read-only, /tmp/e1rev*.py on CachyOS); every finding below RE-DERIVED by me (inline script
+over ~/CAMARF_e1_runs/v2c_seed*/_e1_score_*.parquet). The 11-30 entry's recovery breakdowns are WRONG AS WORDED:
+1. **Two plant kinds were mixed.** v2c plants (placebo_discovery_e1.py:512) per seed: 128 persistent + 48 episodic
+   (2/3/5-year episodes; half-life 5/20, s.d. 0.05/0.10 only). k1 pool, found | tested: persistent HL5 1.000 (92), HL20
+   0.993 (136), HL60 0.153 (137), HL120 0.015 (137); episodic HL5 0.010 (96), HL20 0.019 (105). Found | all plants:
+   persistent 0.575 / 0.844 / 0.131 / 0.012, episodic 0.008 / 0.017. **Episodic plants found: 3 of 240** (2-year 0/80,
+   3-year 0/80, 5-year 3/80). The "HL5 0.48, HL20 0.55" and "s.d. 0.15 > 0.05" patterns were mixing artefacts; within
+   persistent plants recovery falls as s.d. rises (tested 0.54 / 0.54 / 0.51 / 0.39).
+2. **Counts doubled:** score() writes one row per plant per pool (k1, k2): 880 plants (not 1,760), 703 tested (not
+   1,406); the 0.341 was the mean of k1 0.360 and k2 0.321. Report per pool.
+3. **"Tested" hides prefilter losses:** persistent HL5 tested share by s.d. 0.05-0.20: 0.90 / 0.65 / 0.40 / 0.35; every
+   tested fast persistent plant is found -- the losses are at the correlation prefilter. Paper reports whole-pipeline
+   recovery (all plants), tested-only as a diagnostic.
+4. Slow relationships: a power limit of 2,520-bar windows at p <= ~2e-5 (reviewer's analytic ADF t ~ -3.8 at HL 60,
+   ~ -2.7 at HL 120 vs ~ -5.5 needed; PLAUSIBLE, not simulated) -- "below detection at this window and cutoff", not "the
+   scan does not find them".
+5. **False share intervals (between-seed, t with 4 df):** us_us_gated 0.60 [0.23, 0.97]; international 0.36 [0.21,
+   0.51]; mixed 0.115 [0.05, 0.18]. US real tail rate 4.96e-4 lies INSIDE the placebo seed range (1.53-5.24e-4; seed 3
+   above it): **the US-gated arm's real rejections are not distinguishable from the end-to-end null with 5 seeds.**
+   International (real 2.45e-4 vs placebo max 1.12e-4) and mixed (5.79e-4 vs 1.08e-4) are above every seed. The
+   estimator treats every real window as null (docstring, line 566): an upper-bound-style figure.
+6. Holds: cutoff and real counts identical across seeds; mean of per-seed shares = stated estimator.
+7. Seeds ran on three commits: 1-2 27dd8651c, 3 1fcb50e34, 4-5 8ac069709; the only pipeline/placebo change between
+   them is sample_paths() split out of build() with the same RNG order; _e1_build identical (46,218 files, lambda 0.965,
+   5 bins, 176 plants, 122 links). Name the commits, not "same code".
+8. Not checked: that the real comparison run (MAIN output/research at scoring time) came from the same scan/pool code.
+**Consequence for the paper:** the approved-pending wording "selection carries signal for US pairs, not international"
+is contradicted (it is the other way round), and episodic recovery ~1% triggers the outline's rule ("if recovery is
+low, this section leads and the claim is 'no power'"). Claim wording goes to Ross (decision in chat).
