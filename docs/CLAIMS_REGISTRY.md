@@ -221,6 +221,19 @@ The C-entries below are claims re-derived one by one on current data.
   verdict. Still open: dates with no row at all are invisible to the gap rule (BUG-D122 review qualification b).
   Disclosed, unchanged: DSR uses N = 432 across seven-plus sequential passes made with earlier outcomes known. Reports
   `output/research/compare_a7_vs_a5.md`, `compare_a7_advzero.md` (CachyOS); write-up DEVELOPMENT.md "Session 2026-11-04".
+- **Amendment 8 result -- CURRENT (2026-11-12, CachyOS, code b9e45ecc; REPLICATED: independent review re-derived every
+  table figure from the parquet files).** Re-run after BUG-D123 (rolling half-life: hedge from before each window,
+  failed refresh -> NaN); same pools as A7 (k1 797, k2 69), grid, splits and criterion. **0 of 8 cells pass in the
+  primary arm, and 0 of 8 in the pre-registered hlbc comparison arm (bias-corrected half-life, Kendall).** Primary
+  holdout Sharpe k1 -0.217 / -0.216 / -0.214 / +0.018, k2 -0.480 / +0.137 / -0.083 / +0.156 (splits 0.5-0.8); largest DSR
+  anywhere 0.152 (hlbc k2 0.8); k1 cells have PBO < 0.20 but DSR <= 5.4e-6. Arm k2 holdouts positive in 4/4 splits
+  (0.07-0.31) with DSR <= 0.15, PBO 0.23-0.64 -- not evidence of skill. **Travels with it:** the registered MAX_HOLD
+  multipliers were not re-sized to the ~4x shorter corrected half-lives (deliberate, pre-registered; Ross 2026-11-12:
+  re-sizing would be a new pre-registered family), so A8 is mostly time-stopped (k1 time-stop exits 26.6% -> 61.9%):
+  "the fix does not rescue the strategy" holds for the registered grid, not for a re-sized one (untested).
+  unrealizable_gap trades 72 per pool (A7) -> 0. DSR N per family 432; combined N 1,728 / 2,160 passed on the CLI. Outputs
+  `output/research/strategy_search/summary{,_hlbc}.parquet` (CachyOS); A7 kept in `_superseded_a7_20261111/`. Write-up
+  DEVELOPMENT.md "Session 2026-11-12: A8 result".
 - **Market-structure reading:** fails if the cost and execution model is wrong for the pool: too harsh for liquid US large caps (a hidden signal), or too lenient for thin Compustat Global legs, borrow-constrained shorts and non-synchronous home-market closes (a hidden loss).
 
 ## C-007 — Code and arithmetic claims (S34 central; re-derived 2026-10-10)
@@ -292,7 +305,22 @@ The C-entries below are claims re-derived one by one on current data.
   it most. There is no edge for the decomposition to explain.
 - **Falsification:** any cell with a same-era Sharpe > 0, or a Shapley interval for P that includes 0, on the same
   pools, configuration and spans.
-- **Numbers (cells S P X, 1 = corrected):** k1 000 -2.640, 001 -2.639, 010 -0.636, 011 -0.634, 100 -2.042, 101 -2.041,
+- **CURRENT numbers (re-run on the A8 code, post BUG-D123 rolling half-life; 2026-12-01; REPLICATED -- independent
+  review QUALIFY, every figure re-derived):** same era, S P X: k1 000 -3.372, 010 -0.983, 100 -2.661, 110 -0.217, 111
+  -0.217 (x0 = x1 in every cell); k2 -0.882 / -0.435 / -0.969 / -0.123 / -0.123. Trades S0 / S1: k1 10,338 / 7,100, k2
+  750 / 645. Shapley: k1 S 0.739 [0.336, 1.118], P 2.417 [1.751, 3.108], X 0 (block 20); k2 S 0.113 [-0.182, 0.397],
+  P 0.646 [0.170, 1.131], X 0 (block 1). Capital-sim same era: wh k1 -0.44 (2,008 taken), PIT k1 -0.27 (1,703), wh k2
+  -0.41 (697), PIT k2 -0.07 (521). Run 48ffe201 (chain debug/_tmp_chain_edge_a8_cachyos_20261201.sh); outputs as below,
+  11-04 run kept in output/research/_superseded_edge_20261104/. **Travels with it:** the larger loss vs 11-04 comes from
+  the default configuration's time stop (2 x half-life) NOT being re-sized to ~2.2x shorter corrected half-lives (471
+  signal exits became time-stop exits; winners cut early) -- not a property of the corrected estimate; fewer trades
+  because a failed half-life refresh is NaN and blocks entry (967 of 1,111 vanished PIT k1 trades; NaN on 13.4% of
+  |z| >= 3 bars vs 2.9% overall); the default configuration is mostly stop churn (78-81% of trades exit at the stop,
+  median hold 1 bar; entries can start beyond the 3.5 stop, ENTRY_ZSCORE_MAX None), so those trades set every cell's
+  sign and S partly counts churn trades; X now touches 0 same-era trades (was 1); bootstrap blocks differ from 11-04, so
+  interval widths are not comparable run to run. Development.md "Session 2026-12-01 (cont.): edge accounting re-run".
+  The 11-04 numbers below are history.
+- **Numbers, 11-04 run (history; cells S P X, 1 = corrected):** k1 000 -2.640, 001 -2.639, 010 -0.636, 011 -0.634, 100 -2.042, 101 -2.041,
   110 -0.028, 111 -0.025; k2 -0.549 / -0.545 / -0.198 / -0.189 / -0.861 / -0.857 / -0.061 / -0.053. Shapley (joint
   stationary block bootstrap): k1 S 0.603 [0.077, 1.077], P 2.010 [1.042, 2.973], X 0.002 (block 57); k2 S -0.087
   [-0.420, 0.274], P 0.578 [0.072, 1.087], X 0.006 (block 9). Capital-sim corners (same era, fresh book of in-era
@@ -348,3 +376,33 @@ The C-entries below are claims re-derived one by one on current data.
 - **Market-structure reading:** fails if the disagreement comes from the gates' coverage rather than time: liquidity and
   index membership change slowly for the same firms whose co-movement is stable, so a screen gated on them samples the
   calmer, more liquid decades of each pair's history.
+
+## C-011 — P2 share-class positive control: the yearly fixed-hedge test finds same-claim share classes above its placebo null (2026-12-01)
+- **Claim (pre-registered, docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md, committed cb891c19 and pushed before any
+  real statistic):** on the gated (both legs ADV >= $25M on Dec 31) same-claim share-class family, 2000-2024 (12 pairs,
+  92 testable pair-years), the yearly fixed-hedge ADF (slope 1, constant, AIC lags) with BH 5% per year confirms
+  **26 pair-years**, against a 199-draw placebo Monte Carlo null of the identical procedure (E1 v2c sampler) with median
+  3, 95th pct 6.1, max 8: **MC p = 0.005** (the floor for 199 draws). Kept (ungated) family, descriptive: 302 of 915,
+  null max 26, p = 0.005.
+- **Falsification:** C_real <= 7 (MC p >= 0.055) on the same family, procedure and null; or a data defect in the legs
+  (e.g. two labels reading one series, the 2026-11-13 bug class).
+- **Reproduce (CachyOS):** `python research/p2_placebo_power.py --null-draws 199 --tests fixed_adf fixed_adf_schwert`
+  (null, output/research/p2_placebo_null_distribution.parquet), then `python research/p2_share_class_real.py`
+  (output/research/p2_real_{pairyears,summary}.parquet; log logs/latest/latest_run_p2_share_class_real_20261201.log).
+  Check `debug/_verify_p2_share_class_real.py` (5/5: the real-run procedure on placebo seeds reproduces the null's counts
+  and, for seed 20261024, all 2,032 per-pair-year p-values exactly; BH-10% mutant caught). Code 0abce740 (committed before
+  the run); family re-derivation debug/_tmp_p2_family_rederive_20261130.py.
+- **Status: REPLICATED with qualifications** (independent adversarial review 2026-12-01: QUALIFY; no data defect; timing
+  clean -- prereg 08:34:34, script 08:45:13, outputs 08:45:49).
+- **Travels with every citation (decisions file, Amendment 2026-12-01):** (1) the p-value is against the v2c placebo,
+  which carries about half the real spreads' negative lag-1 autocorrelation (median -0.106 vs -0.249; BRK -0.202 vs
+  -0.446); a harsher parametric null matched to it (MA(1) theta -0.63, GARCH(1,1) t4, real per-year sizes, BH per year)
+  gives max 12-14 confirmed -- 26 still clears; (2) the better-sized Schwert-lag arm confirms only 5 of 92 (p = 0.040);
+  (3) BRK.A/B supplies 14 of the 26 (the other 11 pairs 12 of 69, vs ~0.8 expected under the same-family null); (4) 72%
+  of same-claim pair-years are not confirmed within one year (power at a 5-day half-life 0.91, 20-day 0.16, 60-120 ~0.03),
+  so a one-year non-rejection elsewhere says little; (5) extreme p-values (6.7e-26) are MacKinnon tail extrapolations --
+  not quoted.
+- **Market-structure reading:** fails as a control if share-class spreads are held together by mechanisms the test is
+  not about (conversion rights, index-weight arbitrage by passive funds, buybacks in one class) in a way that makes them
+  stationary only in years with heavy arbitrage activity -- then "the test can see a true tie" generalises poorly to
+  economically motivated pairs without such a mechanical bound.
