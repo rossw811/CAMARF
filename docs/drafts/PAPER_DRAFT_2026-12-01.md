@@ -45,7 +45,7 @@ half-life estimator, which shortened the estimated half-lives roughly fourfold. 
 multipliers were deliberately not re-sized, so most trades now end at the time stop (k1: 62% of exits, up from 27%).
 The result therefore holds for the registered grid; a grid re-sized to the corrected half-lives would be a new,
 separately registered family and has not been tested. Second, this was not a single look. The same grid has been run
-eight times as defects were found and fixed, each time with earlier outcomes known; every pass reached the same
+at least seven times as defects were found and fixed, each time with earlier outcomes known; every pass reached the same
 verdict, and the deflated Sharpe ratio counts the 432 trials of one pass, not all passes.
 
 ### 4.3 Sensitivity
@@ -78,9 +78,10 @@ indistinguishable from zero in k2. The errors made a losing strategy look worse 
 hide or create an edge. A capital-constrained replay of the corrected point-in-time book gives Sharpe ratios of -0.27
 (k1) and -0.07 (k2).
 
-Three caveats go with these numbers. The production configuration is dominated by trades that enter beyond the stop and
-exit within a bar (78-81% of trades in every cell), so these trades set the sign of every cell, and the selection factor
+Three caveats go with these numbers. The production configuration is dominated by stop-outs: 78-81% of trades in every
+cell exit at the stop, with a median hold of one bar, because entries are not capped and most start at or beyond the
+stop level (72% of the corrected k1 book's entries). These trades set the sign of every cell, and the selection factor
 partly measures how many of them each selection rule produces. The corrected half-life is about half as long as the old
 one, and the configuration's time stop, set at twice the half-life, was not re-sized; much of the larger loss relative
 to the previous run comes from winners cut short by that stop, not from the corrected estimate itself. And a failed
-half-life estimate now blocks entry, removing about one trade in eight, mostly at extreme deviations.
+half-life estimate now blocks entry, removing about one trade in seven, mostly at extreme deviations.
