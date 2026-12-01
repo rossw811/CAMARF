@@ -14,4 +14,8 @@
    control) leads, then the pre-registered test (C-006, A8: 0 of 8 cells) and edge accounting (C-009). Headline numbers:
    3 of 240 episodic relationships recovered (C-012), then 0 of 8 cells (C-006). Outline revised:
    docs/PAPER_OUTLINE_2026-10-25.md (revision 2026-12-01 at its top).
+   **Wording correction (mine, same day, before any text used it):** "sealed, pre-registered test" overstated the test:
+   the strategy search's holdouts are calendar splits of the development data (evaluation ends 2025-12-31,
+   strategy_search.seal_trades); the 2026+ data are sealed and unused, kept for a later confirmatory test. Paper wording:
+   "under a pre-registered, point-in-time test with calendar holdouts" (sealed period stated separately).
 3. **CachyOS reboot deferred by Ross** (a few hours); the eigendecomposition GPU benchmark waits for it.

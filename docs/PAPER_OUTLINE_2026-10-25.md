@@ -9,8 +9,8 @@ pre-registered test of pairs trading on a 44,700-symbol universe.
 
 **Claim (one sentence).** A point-in-time cointegration screen on a ~44,700-symbol universe can see only fast,
 persistent relationships -- it recovers nearly all of those, almost none that last 2-5 years, and none slower than about
-60 days; among US pairs its discoveries are not distinguishable from an end-to-end placebo, and under a sealed,
-pre-registered test the pairs it selects show no robust edge.
+60 days; among US pairs its discoveries are not distinguishable from an end-to-end placebo, and under a pre-registered,
+point-in-time test with calendar holdouts the pairs it selects show no robust edge (2026+ data stay sealed).
 
 **Abstract (150-250 words).** Lead number: 3 of 240 planted episodic relationships recovered (C-012); second: 0 of 8
 pre-registered cells (C-006, A8). Written last.
