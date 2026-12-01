@@ -1,6 +1,8 @@
-## 2026-11-30: E1 v2c DONE; P2 null + size/power DONE on the new family; CachyOS IDLE -- Development.md "Session 2026-11-30"
-- P2 power on a one-year test: gated AIC 0.91 at half-life 5, 0.16 at 20, ~0.03 at 60-120 (Schwert far lower) --
-  feeds the P2 pre-registration recommendation still owed to Ross.
+## 2026-12-01: P2 pre-registered (final, cb891c19) and RUN -> SUCCESS, gated AIC 26 of 92 vs null max 8 (MC p 0.005); independent review RUNNING -- Development.md "Session 2026-12-01"
+- Ross took all open recommendations: A2 not rerun; P2 AIC lag rule, no trading leg, no bootstrap arm.
+- Not "confirmed" until the adversarial review returns; BRK.A/B carries 14 of 26 (without it 12 of 69, still > null max).
+## 2026-11-30: E1 v2c DONE; P2 null + size/power DONE on the new family -- Development.md "Session 2026-11-30"
+- P2 power on a one-year test: gated AIC 0.91 at half-life 5, 0.16 at 20, ~0.03 at 60-120 (Schwert far lower).
 - E1 pooled: false share us_us_gated 0.60 (seeds 0.31-1.06), intl 0.36, mixed 0.11; recovery 0.34 of tested plants,
   ~0 for half-lives 60-120. For Ross to read.
 - P2: 6 legs installed (BRK.A etc.); family 380 legs, gated 92 pair-years / 12 pairs (was 69 / 11). Null done
@@ -8,7 +10,6 @@
   (same as the old family in substance).
 - Done since 11-13: P2 null (199 draws), B (ARMA not better: median ratio 1.00), A2 (mechanism only; "pessimistic bound"
   withdrawn after adversarial review -- direction counting), E1 decision 3 (placebo stays the null; Ross 11-16).
-- Open for Ross: P2 pre-registration sign-off (trading leg; I owe a recommendation); A2 rerun (rec: no).
 - Older queue (after E1 + P2): edge-accounting rerun on the A8 pools; eigendecomposition GPU benchmark; paper redraft;
   CachyOS watchdog (`RuntimeWatchdogSec=60`, needs Ross's sudo -- still NOT armed).
 
