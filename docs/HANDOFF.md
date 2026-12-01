@@ -1,3 +1,9 @@
+## 2026-12-01 (late): PAPER REDRAFT -- full first draft at docs/drafts/PAPER_DRAFT_2026-12-01.md (all sections but appendices)
+- Claim power-first (Ross, DECISIONS_2026-12-01 #2; wording corrected: calendar holdouts, not "sealed"; universe 46,218 WRDS
+  series, not ~44,700). All gates reviewed + registered: C-006 (A8), C-009 (A8 code), C-011 (P2), C-012 (E1), C-013 (N14).
+- Open: [first date] placeholder in s2; appendices; Clegg / Huck-Afawubo full texts (library); optional EG power
+  simulation at 2,520 bars / 2e-5 for the "below detection" sentence; BUG-D124 (same-company rule fails open, descriptive
+  screen only); then the 5-lens council on the draft (Ross's go). GPU benchmark waits for the CachyOS reboot.
 ## 2026-12-01: P2 pre-registered (cb891c19) and RUN -> SUCCESS, reviewed QUALIFY; edge accounting on A8 code DONE, reviewed QUALIFY -- Development.md "Session 2026-12-01"
 - Ross took all open recommendations: A2 not rerun; P2 AIC lag rule, no trading leg, no bootstrap arm.
 - P2: gated AIC 26 of 92 vs v2c null max 8 (p 0.005) and vs a harsher null matched to real spread autocorrelation
