@@ -31785,3 +31785,12 @@ check and the crash branch.
 - **Reading after review:** still no edge in any cell under the one production configuration; the P&L-basis correction
   moves the loss toward zero most; the extra loss vs 11-04 is the un-resized time stop cutting winners on ~2x shorter
   half-lives, plus fewer entries at NaN-half-life bars. Nothing here is a decision input (descriptive).
+
+### Session 2026-12-01 (cont.): eigendecomposition GPU benchmark -- BLOCKED (CachyOS needs a reboot)
+- debug/_bench_eigh_gpu_vs_cpu_20261201.py written (CPU vs GPU `_eigendecompose` at N 500 / 1,660 / 5,000 / 10,000 /
+  17,324 / 20,000; K factor count CPU vs GPU, max eigenvalue diff, nearest eigenvalue's gap to lambda_plus; 44,700 does
+  not fit -- 16 GB float64 matrix = all VRAM). Every caller still runs CPU (no caller passes use_gpu).
+- First run reported "SKIPPED: no usable GPU": `nvidia-smi` -> "Driver/library version mismatch". A system update on
+  2026-11-30 13:18 installed kernel 7.3.6-3 + NVIDIA 620.73.04 userspace; the running kernel is still 7.3.4 with the
+  620.70.06 module (its module directory is gone). Fix = reboot into 7.3.6 (gpu-unlock DKMS already built for 7.3.6 and
+  7.4-rc4). Not done by me (Ross's machine; watchdog not armed). Rerun the benchmark after the reboot.
