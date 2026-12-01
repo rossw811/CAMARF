@@ -75,3 +75,15 @@ persistence / size; real rejected windows' legs also lean high-clustering: media
 windows, confounded). No A2 magnitude is cited as a bound. Shared-vs-independent: only decile 9 (775 vs 610, ~3 SE allowing
 for direction correlation) survives; decile 4 is noise. Code: A2 now also reports max-of-directions (`pair_max`, verify
 check 12 fails on the old code, 12/12 on the new); A2 has NOT been rerun.
+
+## Addendum 2026-12-01: Ross took the open recommendations ("I'll take your recommendations, continue working")
+1. **A2 is not rerun.** A meaningful rerun needs targets from the candidate population plus tail-dispersion
+   calibration (a design change); A2 stays a within-model mechanism demonstration only.
+2. **P2 pre-registration signed off and finalised** (docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md), committed
+   before any real P2 statistic: lag rule AIC (fixed_adf), chosen by the draft's declared rule on the new family's
+   5-seed placebo (all three arms within 3 SE of 5% on the gated family; AIC most powerful at 5-day plants, 0.91);
+   success = gated C_real >= 8 confirmed pair-years of 92 (Monte Carlo p < 0.05 against the 199-draw null).
+3. **P2 has no trading leg** (positive control of the test, not a strategy; a trading leg would be an amendment
+   committed before any trading result).
+4. **No wild-bootstrap arm for P2** (the same-arm placebo null absorbs the over-rejection the placebo reproduces; the
+   volatility-clustering gap stays a disclosed caveat).

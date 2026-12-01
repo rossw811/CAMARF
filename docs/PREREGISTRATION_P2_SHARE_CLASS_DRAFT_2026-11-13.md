@@ -1,5 +1,7 @@
 # Pre-registration — P2 share-class positive control (DRAFT, 2026-11-13)
 
+> **SUPERSEDED 2026-12-01 by docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md (final, signed off by Ross).** Kept as history.
+
 **Status: DRAFT. Not a pre-registration until (1) Ross signs it off and (2) the open items marked [OPEN] are filled and
 the file is committed under its final name BEFORE any real P2 test statistic is computed.** No real P2 test has been run;
 real prices have entered P2 only through coverage counts and the placebo rebuild (their reshuffled returns).
