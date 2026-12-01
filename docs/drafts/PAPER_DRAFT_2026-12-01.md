@@ -2,7 +2,7 @@
 
 Status: working draft per docs/PAPER_OUTLINE_2026-10-25.md (revision 2026-12-01). Sections are added as their claims
 pass review. Every number carries its claims-registry ID in brackets for checking; the IDs are removed in the final
-text. Sections not yet drafted: abstract, 1, 2, 6, 7, appendices.
+text. Sections not yet drafted: abstract, 1, 2, appendices.
 
 ## 3. What the screen can see
 
@@ -155,3 +155,54 @@ partly measures how many of them each selection rule produces. The corrected hal
 one, and the configuration's time stop, set at twice the half-life, was not re-sized; much of the larger loss relative
 to the previous run comes from winners cut short by that stop, not from the corrected estimate itself. And a failed
 half-life estimate now blocks entry, removing about one trade in seven, mostly at extreme deviations.
+
+## 6. Claims that did not survive
+
+Earlier drafts of this work made claims that later checks did not support. We list them because a reader who saw the
+earlier versions should know which statements are withdrawn and why.
+
+- **Discoveries cluster in crises.** On the point-in-time chain (281,806 pairs), the share of pairs confirmed in crisis
+  windows was significant when each pair counted once (p = 0.038) but not when weighted by the windows actually tested
+  (p = 0.124). Against a calm-only comparison group the crisis difference is +0.01 percentage points (95% interval
+  -0.15 to +0.34) over six years -- uninformative. A related "relationships reappear across regimes" metric counted only
+  different-regime windows; its symmetric version is +1.1 points (-2.8 to +4.6). Withdrawn.
+- **In 70% of pairs one leg leads.** A vector error-correction reading that one leg does the adjusting in 70% of pairs
+  depended on which symbol was listed first; rebuilt on the point-in-time pool with the gap rule applied, it gives 284
+  versus 229 of 759 pairs, not a stable majority. Withdrawn.
+- **Selection carries signal for US pairs but not international ones.** The end-to-end placebo (Section 3.2) shows the
+  reverse: US discoveries are not distinguishable from the placebo, international and mixed ones are.
+- **The screen finds barely more pairs than chance.** The first correlation-matched null (size 4.67%) supported this; the
+  corrected null (Section 3.3, size 3.15%) shows a mild test-level excess instead, located away from the cutoff the screen
+  uses. The count of 192 (later 40) "confirmed" full-sample pairs it was compared with included same-company pairs and
+  is not a count of distinct relationships.
+
+## 7. Limitations
+
+**Survivorship.** The US universe is gated on point-in-time S&P 500 membership, but our data have no point-in-time
+S&P 400/600 constituents, and pairs whose legs are still S&P 500 members confirm more often (year-stratified
+Mantel-Haenszel odds ratio 1.60, 95% interval 1.27-2.01). The direction of the bias is toward more discoveries among
+survivors.
+
+**Multiple looks.** The strategy grid was run at least seven times as defects were fixed, each time with earlier
+outcomes known. Every pass gave the same verdict, but the deflated Sharpe ratio counts one pass's 432 trials; the
+sealed 2026+ data are the clean test still to come.
+
+**Placebo realism.** Both nulls preserve correlation and market-wide volatility states, but neither reproduces all of
+the real spreads' short-run structure: the end-to-end placebo carries about half of their negative lag-1
+autocorrelation and less volatility clustering, and the correlation-matched bootstrap about three quarters of the
+autocorrelation. Both raise rejection rates on real data under the null, so our false-share estimates may be low and the
+positive control's margin smaller than the placebo suggests (it survives a harsher parametric null).
+
+**What the strategy test covers.** One production configuration underlies the edge accounting, and it is dominated by
+immediate stop-outs. The registered grid's time stops were not re-sized after the half-life estimator was corrected. A
+different trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs
+selected this way carry an edge that the registered rules can harvest.
+
+**Data.** Free and licensed academic sources only (WRDS CRSP and Compustat Global, yfinance, Binance; intraday data
+forward-recorded since October 2026). Compustat Global legs are total-return only where the vendor's factor is
+verified; otherwise price-only. Results are computed on one machine's cache, documented file by file.
+
+**AI-assisted development.** The code and analysis were developed with an AI coding assistant under a
+maker-is-not-checker rule: every headline number in this paper was re-derived by a separate review agent instructed to
+break it, and then re-derived again by the author's process before it was registered. Several of those reviews changed
+the claims (Sections 3.2-3.4, 6); the review record is in the repository.
