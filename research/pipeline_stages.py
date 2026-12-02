@@ -93,13 +93,16 @@ def _declare(lin: Lineage) -> Lineage:
               outputs=[f"{_R}/strategy_search"])
     # Claim scripts (council 2026-12-01 R1: input manifests for every paper-cited result). Each records after a
     # successful run; inputs name upstream stages where one exists, else files/directories.
-    lin.stage("edge_accounting",   # C-009; recorded by the eval phase over the trade files the run phase wrote
-              code=["research/edge_accounting.py", "research/clean_pool_identity_pairs.py", "backtest.py",
-                    "pnl_dollar.py", "portfolio_sim.py", "portfolio_math.py", "research/pit_wfa_trade_bootstrap.py"]
-              + _CORE,
-              inputs=["clean_pools", "comparison_arms", "output/results_wholehistory", "output/results/1D"]
-              + [f"{_R}/edge_accounting_trades_{a}_k{k}.parquet" for a in ("wh", "pit") for k in (1, 2)],
-              outputs=[f"{_R}/edge_accounting_{n}k{k}.parquet" for n in ("", "shapley_", "capsim_") for k in (1, 2)])
+    for sfx in ("", "_cap"):   # C-009 (default configuration) and its capped-entry comparison arm (2026-12-02)
+        lin.stage("edge_accounting" + sfx,   # recorded by the eval phase over the trade files the run phase wrote
+                  code=["research/edge_accounting.py", "research/clean_pool_identity_pairs.py", "backtest.py",
+                        "pnl_dollar.py", "portfolio_sim.py", "portfolio_math.py", "research/pit_wfa_trade_bootstrap.py"]
+                  + _CORE,
+                  inputs=["clean_pools", "comparison_arms", "output/results_wholehistory", "output/results/1D"]
+                  + [f"{_R}/edge_accounting_trades_{a}_k{k}{sfx}.parquet" for a in ("wh", "pit") for k in (1, 2)],
+                  outputs=[f"{_R}/edge_accounting_{n}k{k}{sfx}.parquet" for n in ("", "shapley_", "capsim_")
+                           for k in (1, 2)],
+                  params={"entry_cap": bool(sfx)})
     lin.stage("fullsample_gated_arm",   # C-010
               code=["research/fullsample_gated_arm.py", "research/clean_pool_identity_pairs.py"] + _CORE,
               inputs=["episodic_scan", "clean_pools"],

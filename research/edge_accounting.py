@@ -46,8 +46,27 @@ def wh_pool_path(k):
     return os.path.join(R_DIR, f"edge_accounting_wh_pool_k{k}.parquet")
 
 
-def trades_path(arm, k):
-    return os.path.join(R_DIR, f"edge_accounting_trades_{arm}_k{k}.parquet")
+CAP_SUFFIX = "_cap"   # capped-entry comparison arm (Ross 2026-12-01, decision list #1; council finding 2)
+
+
+def trades_path(arm, k, suffix=""):
+    return os.path.join(R_DIR, f"edge_accounting_trades_{arm}_k{k}{suffix}.parquet")
+
+
+def eval_out(kind, k, suffix=""):
+    """Eval output path; kind '' (cells), 'shapley' or 'capsim'. The default arm's names are unchanged (C-009)."""
+    return os.path.join(R_DIR, f"edge_accounting_{kind + '_' if kind else ''}k{k}{suffix}.parquet")
+
+
+def run_cfg(cap: bool):
+    """Engine config: the production defaults (C-009), or the capped-entry arm -- entries need |z| <= the stop, as in
+    the registered grid (strategy_search.py:76). A copy, so the global Config is never changed."""
+    if not cap:
+        return Config.BACKTEST
+    from config import section_copy
+    c = section_copy(Config.BACKTEST)
+    c.ENTRY_ZSCORE_MAX = Config.BACKTEST.STOP_ZSCORE
+    return c
 
 
 # ---------------------------------------------------------------------------
@@ -237,13 +256,14 @@ def _pool_for(arm, k):
     return parquet_io.read_parquet(wh_pool_path(k) if arm == "wh" else Config.DATA.PIT_POOL_PATHS[f"k{k}"])
 
 
-def phase_run():
+def phase_run(cap: bool = False):
     import backtest as bt
     import pnl_dollar
     from strategy_search import seal_trades
+    suffix = CAP_SUFFIX if cap else ""
     for arm, k in itertools.product(("wh", "pit"), (1, 2)):
         bt.SPREAD_ROOT = os.path.relpath(WH_RESULTS, ROOT) if arm == "wh" else "output/results"
-        eng = bt.BacktestEngine(cfg=Config.BACKTEST, regime_cond=bt.RegimeConditioner(enabled=False),
+        eng = bt.BacktestEngine(cfg=run_cfg(cap), regime_cond=bt.RegimeConditioner(enabled=False),
                                 ml_cond=bt.MLConditioner(enabled=False), layer2_enabled=False, legacy_pnl=True)
         trades, _ = bt._run_all_pairs(eng, ["ols"], SimpleNamespace(tf=None), _pool_for(arm, k), pd.DataFrame(),
                                       holdout_only=False, log_pairs=False)
@@ -258,21 +278,22 @@ def phase_run():
         T["status_noholes"] = d0["pnl_dollar_status"].to_numpy()
         T["pnl_dollar_net"] = d0["pnl_dollar_net"].to_numpy()          # identical to d1 wherever d1 is ok
         T["notional_dollar_entry"] = d0["notional_dollar_entry"].to_numpy()
-        T.to_parquet(trades_path(arm, k), index=False)
-        print(f"{arm} k{k}: {len(T)} trades; status (holes checked) {T['status_holes'].value_counts().to_dict()}",
+        T.to_parquet(trades_path(arm, k, suffix), index=False)
+        print(f"{arm}{suffix} k{k}: {len(T)} trades; status (holes checked) {T['status_holes'].value_counts().to_dict()}",
               flush=True)
     bt.SPREAD_ROOT = "output/results"
 
 
-def phase_eval():
+def phase_eval(cap: bool = False):
     from pit_wfa_trade_bootstrap import politis_white_block_length
+    suffix = CAP_SUFFIX if cap else ""
     for k in (1, 2):
-        if not all(os.path.exists(trades_path(a, k)) for a in ("wh", "pit")):
-            print(f"k{k}: trades missing, skipped", flush=True)
+        if not all(os.path.exists(trades_path(a, k, suffix)) for a in ("wh", "pit")):
+            print(f"k{k}{suffix}: trades missing, skipped", flush=True)
             continue
-        T = {a: parquet_io.read_parquet(trades_path(a, k)) for a in ("wh", "pit")}
+        T = {a: parquet_io.read_parquet(trades_path(a, k, suffix)) for a in ("wh", "pit")}
         cells, mats = span_table(T, Config.DATA.SEALED_FROM)
-        cells.to_parquet(os.path.join(R_DIR, f"edge_accounting_k{k}.parquet"), index=False)
+        cells.to_parquet(eval_out("", k, suffix), index=False)
         print(f"\nk{k}: cells per span (own = each selection arm on its own span; descriptive, no decomposition)")
         print(cells.to_string(index=False))
         shap_rows = []
@@ -293,13 +314,12 @@ def phase_eval():
             print(f"\nk{k} {span}: {M.shape[0]} business days, block {block}")
             print(S.to_string(index=False))
             print(f"forward S -> P -> X: " + " -> ".join(f"{x:.2f}" for x in fwd))
-        pd.concat(shap_rows).to_parquet(os.path.join(R_DIR, f"edge_accounting_shapley_k{k}.parquet"), index=False)
-        _capsim_corners(T, k, eval_spans(T, Config.DATA.SEALED_FROM)).to_parquet(
-            os.path.join(R_DIR, f"edge_accounting_capsim_k{k}.parquet"), index=False)
+        pd.concat(shap_rows).to_parquet(eval_out("shapley", k, suffix), index=False)
+        _capsim_corners(T, k, eval_spans(T, Config.DATA.SEALED_FROM)).to_parquet(eval_out("capsim", k, suffix), index=False)
     # council 2026-12-01 R1: input manifest (code, input fingerprints, commit, output fingerprints)
     from pipeline_stages import stage
-    stage("edge_accounting").record()
-    print("lineage: recorded 'edge_accounting'", flush=True)
+    stage("edge_accounting" + suffix).record()
+    print(f"lineage: recorded 'edge_accounting{suffix}'", flush=True)
 
 
 def _capsim_corners(T, k, sp):
@@ -334,8 +354,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=("pools", "spreads", "run", "eval"))
     ap.add_argument("--workers", type=int, default=Config.RUNTIME.N_WORKERS)
+    ap.add_argument("--entry-cap", action="store_true",
+                    help="capped-entry comparison arm (run/eval only): ENTRY_ZSCORE_MAX = STOP_ZSCORE; files *_cap")
     a = ap.parse_args()
-    {"pools": phase_pools, "spreads": lambda: phase_spreads(a.workers), "run": phase_run, "eval": phase_eval}[a.phase]()
+    if a.entry_cap and a.phase not in ("run", "eval"):
+        raise SystemExit("--entry-cap applies to the run and eval phases only (pools and spreads are shared)")
+    {"pools": phase_pools, "spreads": lambda: phase_spreads(a.workers), "run": lambda: phase_run(a.entry_cap),
+     "eval": lambda: phase_eval(a.entry_cap)}[a.phase]()
 
 
 if __name__ == "__main__":

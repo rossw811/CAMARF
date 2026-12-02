@@ -183,5 +183,22 @@ finally:
 check("9 capital-sim same era: fresh book, only trades entering and exiting inside the era; own span keeps the full path",
       ok9, det9)
 
+# 10 (2026-12-02, decision list #1, council finding 2): the capped-entry comparison arm. The engine config caps entries
+# at the stop (ENTRY_ZSCORE_MAX = STOP_ZSCORE, as the registered grid does, strategy_search.py:76) without touching the
+# global Config; its files carry a suffix so the default arm's files (C-009) are never overwritten.
+from config import Config  # noqa: E402
+try:
+    c_def, c_cap = ea.run_cfg(cap=False), ea.run_cfg(cap=True)
+    ok10 = (c_def is Config.BACKTEST and c_cap.ENTRY_ZSCORE_MAX == c_cap.STOP_ZSCORE == Config.BACKTEST.STOP_ZSCORE
+            and Config.BACKTEST.ENTRY_ZSCORE_MAX is None
+            and ea.trades_path("wh", 1) != ea.trades_path("wh", 1, ea.CAP_SUFFIX)
+            and ea.trades_path("wh", 1, ea.CAP_SUFFIX).endswith("_cap.parquet")
+            and ea.eval_out("shapley", 2, ea.CAP_SUFFIX).endswith("edge_accounting_shapley_k2_cap.parquet")
+            and ea.eval_out("", 1, "").endswith("edge_accounting_k1.parquet"))
+    det10 = f"cap {c_cap.ENTRY_ZSCORE_MAX} / stop {c_cap.STOP_ZSCORE}; global {Config.BACKTEST.ENTRY_ZSCORE_MAX}"
+except AttributeError as e:
+    ok10, det10 = False, f"missing: {e}"
+check("10 capped-entry arm: cap = stop on a copy, global Config untouched, suffixed files", ok10, det10)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
