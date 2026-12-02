@@ -1,3 +1,15 @@
+## 2026-12-02 (later): EVERYTHING STOPPED at Ross's request ("Fully stop and save everything")
+- CachyOS idle: E1 seed-extension chain killed during seed 20261029's discovery (started 10:26; no seed output saved --
+  ~/CAMARF_e1_runs/v2c_seed20261029 does not exist, so a relaunch redoes it; the chain's clear_outputs wipes the
+  worktree's partial files). Queued capped-entry edge-accounting chain killed before it started. Both logs carry a
+  STOPPED line. To resume: `setsid nohup nice -n 10 bash debug/_tmp_chain_e1_v2c_ext_20261202.sh < /dev/null &`, then
+  `setsid nohup bash debug/_tmp_chain_edge_cap_20261202.sh < /dev/null &` (it waits for the first). ~5 x 12 h + capped run;
+  still fits the 2026-12-11 send only if restarted by ~12-04.
+- Finished before the stop: C-015 by-arm/gross (REGISTERED, pending review; non-synchronous-close caveat first --
+  the mixed arm stays positive after costs); C-014 REPLICATED w/ qualifications; R1/R3/R4; front door; sealed-test DRAFT.
+- Surface: two local watcher shells were reaped by Claude Code for low memory on the Surface (not restarted).
+- Next on resume: independent review of C-015; decide the one-day-delayed execution check for the mixed arm (Ross);
+  write C-015 into the draft; Ross's claim wording, sealed-test decisions, trials.json.
 ## 2026-12-02: SEND DATE FRI 2026-12-11 (Ross). Scope frozen to paper-cited work.
 - Running on CachyOS (one heavy job): E1 seed extension (5 seeds, ~12 h each, started 10:13 12-02; log
   logs/latest/latest_run_e1_v2c_ext_20261202.log); queued behind it: capped-entry edge accounting

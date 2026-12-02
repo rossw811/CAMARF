@@ -31933,3 +31933,12 @@ Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01
   decisions for Ross (selection on all development data vs four split selections; confirmatory look at T = 3 years).
 - **Deferred past the send (scope freeze):** R5 (module-global path swaps: edge_accounting's bt.SPREAD_ROOT /
   ad._RESULTS_DIR are reset at the end but not in a finally), BUG-D125 log labels, BUG-D124 at the full-universe screen.
+
+### Session 2026-12-02 (later): C-015 result; everything stopped at Ross's request
+- **C-015 (a8_by_arm_gross, post hoc, descriptive):** reproduction check passed (8/8 cells equal summary.parquet).
+  US-US loses before and after costs; international gains gross, loses net; mixed (US-international) positive net in
+  every cell (median +0.07..+0.35, 56-91% of configurations). First caveat: non-synchronous closes can manufacture both
+  mixed-pair cointegration and paper P&L; untested. REGISTERED pending review (1eb08088).
+- **Stopped** (Ross: "Fully stop and save everything"): E1 extension chain killed in seed 20261029's discovery (nothing
+  saved for that seed), queued capped-entry chain killed before starting; CachyOS idle (44 GB free). Two Surface-side
+  watcher shells had already been reaped by Claude Code for low Surface memory. Resume commands in HANDOFF.
