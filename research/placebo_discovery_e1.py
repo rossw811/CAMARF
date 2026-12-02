@@ -606,7 +606,10 @@ def score(research: str, dst: str, real_research: str = None) -> dict:
     pool_rows, rec = [], []
     for k in (1, 2):
         p = os.path.join(research, f"purity_pairs_pit_k{k}_clean.parquet")
-        P = parquet_io.read_parquet(p) if os.path.exists(p) else pd.DataFrame(columns=["symbol_a", "symbol_b", "tf_label", "arm"])
+        # 2026-12-01 (council R2): a missing pool file used to become an empty pool, scoring every plant as not found
+        if not os.path.exists(p):
+            raise FileNotFoundError(f"{p} missing -- the k{k} pool was not built; refusing to score its plants as not found")
+        P = parquet_io.read_parquet(p)
         P = P[P["tf_label"] == "1D"] if len(P) else P
         keys = [frozenset((a, b)) for a, b in zip(P["symbol_a"], P["symbol_b"])]
         arms = P["arm"].tolist() if "arm" in P.columns else [""] * len(keys)

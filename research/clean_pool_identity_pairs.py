@@ -202,20 +202,30 @@ def clean_pool(P: pd.DataFrame, k, cache: dict = None):
     ids = build_company_ids(pd.concat([P["symbol_a"], P["symbol_b"]]).unique())
     keep = []
     for r in P.itertuples():
+        tf = getattr(r, "tf_label", "1D")
+        # 2026-12-01 (council R2): cache keyed by (symbol, timeframe). Keyed by symbol alone, a leg first loaded at 1D
+        # was reused for a 1h pair; daily and hourly stamps never meet, so the identity check returned NaN and the
+        # pair was kept unchecked (A7/A8 k1: CMS/PPL, CMI/FTV, ALGN/UPS, ALGN/FDX, ALGN/TER -- all different companies).
         for s in (r.symbol_a, r.symbol_b):
-            if s not in cache:
-                df = _load_symbol(s, getattr(r, "tf_label", "1D"))
-                cache[s] = _log_returns(df) if df is not None and len(df) else None
-        ra, rb = cache[r.symbol_a], cache[r.symbol_b]
+            if (s, tf) not in cache:
+                df = _load_symbol(s, tf)
+                cache[(s, tf)] = _log_returns(df) if df is not None and len(df) else None
+        ra, rb = cache[(r.symbol_a, tf)], cache[(r.symbol_b, tf)]
         share, n = (np.nan, 0) if ra is None or rb is None else identity_share(ra, rb)
         ident = bool(np.isfinite(share) and share >= SHARE)
+        # Fail closed (2026-12-01, council R2): a check that cannot run never passes a pair. Identity unmeasurable
+        # (leg missing or < MIN_COMMON common returns) -> removed as identity_unchecked; a leg with no company id
+        # (BUG-D124: same_company() is False for unmapped labels) -> removed as company_unknown, the D15 rule.
+        unchecked = not np.isfinite(share)
+        unknown = ids.get(str(r.symbol_a)) is None or ids.get(str(r.symbol_b)) is None
         same = same_company(r.symbol_a, r.symbol_b, ids)
         unver = r.symbol_a in _unverified or r.symbol_b in _unverified
         twin = dlc_twin(r.symbol_a, r.symbol_b, ids, _dlc)
         structural = structural_pair(r.symbol_a, r.symbol_b)
         rows.append({"k": k, "symbol_a": r.symbol_a, "symbol_b": r.symbol_b, "identical_share": share,
-                     "n_common": n, "identity": ident, "same_company": same, "unverified_leg": unver, "dlc_twin": twin, "structural": structural})
-        keep.append(not ident and not same and not unver and not twin and not structural)
+                     "n_common": n, "identity": ident, "identity_unchecked": unchecked, "same_company": same,
+                     "company_unknown": unknown, "unverified_leg": unver, "dlc_twin": twin, "structural": structural})
+        keep.append(not (ident or unchecked or same or unknown or unver or twin or structural))
     C = P[np.array(keep, dtype=bool)].reset_index(drop=True)
     C["arm"] = [discovery_arm(a, b, t) for a, b, t in zip(C["symbol_a"], C["symbol_b"],
                                                            C.get("tf_label", pd.Series("1D", index=C.index)))]
@@ -238,7 +248,9 @@ def main():
               f"unverified leg (D15), {int((R['dlc_twin'] & ~R['unverified_leg'] & ~R['same_company'] & ~R['identity']).sum())} "
               f"further dual-listed twins (D14), "
               f"{int((R['structural'] & ~R['dlc_twin'] & ~R['unverified_leg'] & ~R['same_company'] & ~R['identity']).sum())} "
-              f"further structural pairs (Amendment 4))")
+              f"further structural pairs (Amendment 4)); fail-closed: {int(R['identity_unchecked'].sum())} with the "
+              f"identity check unable to run, {int(R['company_unknown'].sum())} with a leg without a company id "
+              f"(counted on their own, may overlap the above)")
     pd.DataFrame(rows).to_parquet(os.path.join(_R, "clean_pool_identity_pairs_report.parquet"))
     st.record()
     print("lineage: recorded 'clean_pools'")
