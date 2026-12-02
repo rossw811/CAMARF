@@ -434,7 +434,13 @@ The C-entries below are claims re-derived one by one on current data.
 - **Status: REPLICATED with corrections** (independent review 2026-12-01 QUALIFY; every figure re-derived). Counts: 880
   plants (176 per seed: 128 persistent, 48 episodic), 703 tested, scored separately for the k1 and k2 pools -- never
   "1,760". False-share intervals are between-seed (t, 4 df); the estimator treats every real window as null
-  (upper-bound style). Open: the real comparison run's code version not independently confirmed.
+  (upper-bound style). **Real comparison run's code version -- checked 2026-12-01:** score() reads
+  MAIN output/research/wrds_deep_history_episodic_scan_tier3_windows.parquet (chain l.51/60), written 2026-11-03 16:53
+  by the A7 discovery (code fb8929e3) and not rewritten since (every seed scored 11-13..11-30). Discovery code changes
+  fb8929e3 -> the seed commits: correlation prefilter vectorized + GPU cells within 1e-9 of the threshold recomputed on
+  the CPU (selection identical by design; debug/_verify_candidate_pairs_vectorized.py, _verify_chunked_pearson_gpu_exact.py),
+  tier2_candidates (A7 review: no result changed), parquet_io (same reader); _eg_worker, BH and gates unchanged. The
+  selection identity rests on those synthetic tests, not on a real re-run of the real arm under the later code.
 - **Market-structure reading:** fails if the placebo's structure is unrealistic for the arms: it carries less volatility
   clustering and about half the real spreads' negative autocorrelation (C-011 review), both of which raise real-data
   rejection rates under the null -- so the false shares may be understated, most for the arm closest to its limit (US).

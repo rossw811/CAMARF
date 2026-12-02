@@ -31862,3 +31862,17 @@ reverted (rule 8):** on the quant-PM lens's note I changed s2's "Compustat Globa
 "split-adjusted, not dividends" -- the opposite of the truth; the re-derivation showed l.52 (from the mislabelled log,
 via my DECISIONS #4) was the error. First version of the script also failed (loader returns a tuple). Both corrected;
 DECISIONS_2026-12-01 #5.
+
+### Session 2026-12-01 (late): Ross took all eight recommendations; C-012 open item closed
+Ross: "lets go with the recommendation and continue" (order: claim sentence + send date from Ross; then E1 code
+version, re-derive R1-R5, R2 fail-closed, share classes through the screen with the expected result committed first,
+capped-entry edge accounting, by-arm/gross from A8 outputs; then R1 manifests, front door, sealed-test prereg; seeds if
+the send date allows). Correction to my 12-01 chat: an E1 seed is ~11 h of discovery, not "days".
+**E1 real-run code version (C-012 open item) -- checked:** the scorer's real arm is MAIN
+output/research/wrds_deep_history_episodic_scan_tier3_windows.parquet (debug/_tmp_chain_e1_v2c_20261112.sh l.51, 60),
+mtime 2026-11-03 16:53:05 = A7 discovery (fb8929e3), unchanged since; seeds scored 2026-11-13 .. 11-30. git diff
+fb8929e3..{27dd8651c,1fcb50e34,8ac069709} on the discovery path: UniverseFilter prefilter vectorized and GPU-auto with
+CPU recheck in a 1e-9 band (selection-preserving by design and by synthetic test), tier2_candidates (A7 review: no
+result changed), parquet_io.read_parquet (same pandas reader, Arrow opens the file); _eg_worker, BH, gates unchanged;
+the other analysis.py hunks are SpreadModel half-life (BUG-D123) and AnalysisPipeline, not on the scan path. Basis
+stated in C-012: synthetic tests, not a real re-run of the real arm under the later code.
