@@ -9,6 +9,19 @@ accounting were fixed, the edge was gone, and no strategy configuration passed a
 This repository is the full record: every result, every bug and every correction, published so that anyone can check
 it or try to break it.
 
+**Where it stands (December 2026).** The project is being written up as one paper, now in draft:
+[`docs/drafts/PAPER_DRAFT_2026-12-01.md`](docs/drafts/PAPER_DRAFT_2026-12-01.md). It asks first what a point-in-time
+cointegration screen can detect at all, then whether the pairs it selects can be traded. On about 42,000 daily WRDS
+series (CRSP and Compustat Global, total return), planting relationships of known speed and duration into a placebo
+copy of the data shows that the screen recovers fast, persistent relationships but only 3 of 240 that last two to five
+years (C-012); the share of its confirmations that are false is estimated by market, and for US pairs it cannot yet be
+told apart from the placebo. Under a pre-registered, point-in-time test with calendar holdouts, 0 of 8 cells pass
+(C-006, Amendment 8). Every number in the paper comes from [`docs/CLAIMS_REGISTRY.md`](docs/CLAIMS_REGISTRY.md), with
+the caveats that travel with it. `PAPER.md` and `PAPER_MAGNITUDE.md` are earlier drafts, kept for the record and
+superseded by the draft above; the 5.2 Sharpe and every other number in them predates the fixes.
+
+*The status notes below are kept as history; their numbers are superseded.*
+
 > **Start here to check our work: [`docs/ERRATA.md`](docs/ERRATA.md)** — one page listing what is fixed, withdrawn
 > and still open, with links to the evidence; citable claims only from [`docs/CLAIMS_REGISTRY.md`](docs/CLAIMS_REGISTRY.md).
 > Since this banner was written, B2/B3 (dollar P&L, now the default), B4 (`--hedge both` removed) and the Compustat

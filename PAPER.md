@@ -1,5 +1,9 @@
 # Working Title
 
+> **SUPERSEDED (2026-12-02).** This is an earlier draft, kept for the record. The current paper is
+> [`docs/drafts/PAPER_DRAFT_2026-12-01.md`](docs/drafts/PAPER_DRAFT_2026-12-01.md); cite only
+> [`docs/CLAIMS_REGISTRY.md`](docs/CLAIMS_REGISTRY.md). Nothing below is a current result.
+
 > **⚠ RESULTS UNDER REVISION — 2026-09-26.** A full code, citation and consistency audit found
 > confirmed defects that invalidate every P&L-derived number in this document (Sharpe, DSR,
 > capital-sim, luck check, quality admission), several pair-discovery results, and a number of

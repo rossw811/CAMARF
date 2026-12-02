@@ -9,7 +9,10 @@ only. Current open items: `docs/HANDOFF.md`. Reproducibility numbers/data ranges
 CAMARF (Cross-Asset Co-Movement Arbitrage Research Framework): institutional-grade statistical
 arbitrage research. **Standing direction (confirmed 2026-09-01): use the full ~44,700-symbol
 WRDS-merged universe (`universe_loader.load_full_universe()`) everywhere a script can, not the
-smaller ~1,500-1,700-symbol S&P Composite 1500 / yfinance-only cache** — the S&P Composite 1500 is
+smaller ~1,500-1,700-symbol S&P Composite 1500 / yfinance-only cache** (~44,700 is `load_full_universe`'s count; the
+paper's pair discovery, `wrds_deep_history_episodic_scan.load_wrds_universe`, reads the WRDS cache only, by design
+(rule 2): 41,993 daily series with prices at A7 = 26,078 CRSP + 15,887 Compustat Global + 26 FX + 2 Tokyo listings,
+DECISIONS_2026-12-01 #7) — the S&P Composite 1500 is
 this project's historical starting baseline (still `config.py`'s `UniverseConfig` default for
 daily-fetch scoping), but the ~44,700-symbol pool (WRDS full US market + international GVKEY-
 labeled listings + yfinance + IBKR intraday + Binance crypto) is the actual target scope for
