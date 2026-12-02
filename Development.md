@@ -31901,3 +31901,35 @@ The 26,106 "CRSP" included 26 FX rate series (WRDS cache FX_*_1D.parquet, close 
 (2,554 FX-leg pairs, 7 confirmed incl. reciprocal FX pairs), 0 Tier 2/3 windows, 0 pool pairs. Also wrong in #5: "all to
 2025-12-31" (latest date, not every series). Not yet established: where the FX files came from (mtime 2026-07-27) and
 whether Tier 1 should include them; the paper now states it.
+
+### Session 2026-12-02: send date 2026-12-11; seeds launched; C-014; R1/R3/R4; capped-entry arm; front door; sealed-test draft
+Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01 #8).
+- **E1 seed extension launched** (10:13, CachyOS, debug/_tmp_chain_e1_v2c_ext_20261202.sh; seeds 20261029-20261102
+  declared before running, fa8a7abd). Found before launch: the fail-closed pool rule (139d531b) would have dropped every
+  US plant pair -- US plants (fake PERMNO 990000+) had no PERMCO in the placebo's master copy, so no company id. Fixed in
+  install_us_plant_refs (each plant its own PERMCO; test 6b fails on the old code -> 9/9); chain stops if the rule
+  removes any planted pair. Measured seed time ~10-13 h (not the script header's 20 h). Mistake of mine on the way: a
+  stray `python3 -` in a Bash command hung (stopped; the file edit redone with Edit).
+- **C-014 (share classes through the real screen):** pre-registered 389fedf9, run 3db46911; reproduces the 7 real A7
+  windows of these pairs exactly. Gates off 2 of 9 testable confirmed, as run 0 of 4; prediction failed. Independent
+  review QUALIFY: "mechanically tied" overreached (ratios drift 2-30%; only Berkshire has a conversion, one-sided),
+  membership sentence wrong (HEICO, Liberty Broadband: no class ever a member), Tier 2 cutoff gives Berkshire 8/20,
+  deviations (bounded builder; candidacy gates) undisclosed. All re-derived by me and adopted (1d89a74e).
+- **R3** (40ca7cd2): fundamentals/IBES fetch scope from the verified label map; dead _SYMBOL_PERMNO_MAP_PATH removed;
+  accessor test 7/10 -> 10/10. The paper's P2 path already used the verified map.
+- **R4** (792f4fff): summary.parquet untracked (it was re-added only to keep the tree identical after the 10-15 history
+  rewrite); CachyOS's A8 copy preserved (sha256 identical before/after); output/* already ignored. trials.json is the
+  same kind of file, not approved -- left tracked, flagged.
+- **R1** (95811d31): lineage stages for edge_accounting (+ _cap), fullsample_gated_arm, p2_share_class_real,
+  a8_by_arm_gross; each records after a successful run. N14 and E1 not wired (argument-dependent paths; worktree wiped
+  per seed -- E1 provenance is the chain log's commit per seed).
+- **Capped-entry edge accounting** (f3871d30): --entry-cap (ENTRY_ZSCORE_MAX = STOP_ZSCORE on a section_copy; *_cap
+  files; test 10 fails first -> 10/10); queued behind the seeds (debug/_tmp_chain_edge_cap_20261202.sh).
+- **By-arm / gross** (research/a8_by_arm_gross.py, 3b4d4e8a): running; stops unless it reproduces summary.parquet.
+- **Front door** (57893861): README current-state block (REPLICATED numbers only); PAPER.md / PAPER_MAGNITUDE.md
+  superseded banners; CLAUDE.md universe line (discovery = WRDS cache only, 41,993). Checked first: load_wrds_universe is
+  WRDS-only by design (rule 2), not the 08-24 undercount class.
+- **Sealed test:** DRAFT pre-registration (74dcb5b0) with power statement (1 year rejects only SR >= 1.64); two
+  decisions for Ross (selection on all development data vs four split selections; confirmatory look at T = 3 years).
+- **Deferred past the send (scope freeze):** R5 (module-global path swaps: edge_accounting's bt.SPREAD_ROOT /
+  ad._RESULTS_DIR are reset at the end but not in a finally), BUG-D125 log labels, BUG-D124 at the full-universe screen.
