@@ -463,3 +463,26 @@ The C-entries below are claims re-derived one by one on current data.
 - **Market-structure reading:** fails if the real spreads' volatility path and short-run negative autocorrelation --
   which the bootstrap partly destroys -- account for the remaining excess; then the screen's test-level rate is at the
   null and every BH confirmation rests on the tail alone.
+
+## C-014 — Share-class pairs through the real screen: the screen confirms 2 of 9 testable same-claim pairs (2026-12-02)
+- **Claim (descriptive; pre-registered docs/PREREGISTRATION_P2_SCREEN_2026-12-02.md, committed 389fedf9 before any
+  p-value):** the 12 P2 gated same-claim share-class pairs, run through the discovery scan's own window code
+  (run_rolling_eg_pool: 2,520-bar windows, step 252, two-direction max p) against the A7 Tier 3 BH cutoff 2.0044e-5,
+  with the same-company rule off: **gates off** 9 of 12 pairs have a window (UA/UAA, FOX/FOXA, LSXMA/LSXMK do not), 2
+  confirmed in >= 1 window (Berkshire A/B 5 of 20 windows, min p 7.7e-12; LBRDA/LBRDK 1 of 2), 1 in >= 2; **as run
+  (ADV + S&P 500 membership gates)** 4 testable, 0 confirmed (the membership gate removes every Berkshire and HEICO
+  window: one class of each was never an index member). CMCSA/CMCSK and LBTYA/LBTYK (return correlation ~0.98) have
+  window p 0.05-0.68: the classes' price ratio drifts over a decade. **The pre-registered prediction failed** (>= 2/3 of
+  testable pairs; Berkshire in every window); by the reading fixed in advance, the screen's cutoff misses most real,
+  mechanically tied relationships -- a limitation stated alongside C-012, consistent with its slow-relationship blind spot.
+- **Reproduction check (real data):** the A7 run itself tested 7 windows of these pairs (CMCSA/CMCSK, DISCA/DISCK,
+  GOOG/GOOGL, TFCF/TFCFA, in Tier 2 and Tier 3); this script reproduces all 7 p-values exactly (max |dp| 0) with
+  identical window end dates.
+- **Reproduce (CachyOS):** `python research/p2_screen.py` -> output/research/p2_screen_{windows,pairs}.parquet; log
+  logs/p2_screen_20261202.log; code 3db46911.
+- **Status: REGISTERED (pending independent review).**
+- **Caveats:** 12 pairs; window timing fixed by each pair's first both-priced date; the cutoff is the real family's (12
+  pairs' windows not added to it); Berkshire's legs entered the cache after A7, so the A7 screen never saw that pair.
+- **Market-structure reading:** fails as a statement about the screen if share-class ratios drift for reasons a
+  practitioner would not call a tie (changing voting premia, index inclusion of one class) -- then the screen is right
+  not to call them cointegrated, and the limitation is in what "mechanically tied" means, not in the screen.
