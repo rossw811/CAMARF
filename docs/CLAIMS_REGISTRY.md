@@ -464,25 +464,41 @@ The C-entries below are claims re-derived one by one on current data.
   which the bootstrap partly destroys -- account for the remaining excess; then the screen's test-level rate is at the
   null and every BH confirmation rests on the tail alone.
 
-## C-014 — Share-class pairs through the real screen: the screen confirms 2 of 9 testable same-claim pairs (2026-12-02)
+## C-014 — Share-class pairs through the real screen: with gates off it confirms 2 of 9 testable same-claim pairs, as run 0 of 4 (2026-12-02)
 - **Claim (descriptive; pre-registered docs/PREREGISTRATION_P2_SCREEN_2026-12-02.md, committed 389fedf9 before any
   p-value):** the 12 P2 gated same-claim share-class pairs, run through the discovery scan's own window code
   (run_rolling_eg_pool: 2,520-bar windows, step 252, two-direction max p) against the A7 Tier 3 BH cutoff 2.0044e-5,
-  with the same-company rule off: **gates off** 9 of 12 pairs have a window (UA/UAA, FOX/FOXA, LSXMA/LSXMK do not), 2
-  confirmed in >= 1 window (Berkshire A/B 5 of 20 windows, min p 7.7e-12; LBRDA/LBRDK 1 of 2), 1 in >= 2; **as run
-  (ADV + S&P 500 membership gates)** 4 testable, 0 confirmed (the membership gate removes every Berkshire and HEICO
-  window: one class of each was never an index member). CMCSA/CMCSK and LBTYA/LBTYK (return correlation ~0.98) have
-  window p 0.05-0.68: the classes' price ratio drifts over a decade. **The pre-registered prediction failed** (>= 2/3 of
-  testable pairs; Berkshire in every window); by the reading fixed in advance, the screen's cutoff misses most real,
-  mechanically tied relationships -- a limitation stated alongside C-012, consistent with its slow-relationship blind spot.
+  same-company rule off. **Gates off:** 9 of 12 pairs have a window (UA/UAA, FOX/FOXA, LSXMA/LSXMK have 2,448 / 1,708 /
+  2,114 both-priced bars, under 2,520); 2 confirmed in >= 1 window (Berkshire A/B 5 of 20 windows, min p 7.7e-12;
+  LBRDA/LBRDK 1 of 2), 1 in >= 2. **As run (ADV + S&P 500 membership gates; Tier 3's candidacy gates not applied):** 4
+  testable, 0 confirmed -- the membership gate removes every Berkshire, HEICO and Liberty Broadband window (BRK.A was
+  never an S&P 500 member; neither HEICO class nor either Liberty Broadband class ever was).
+  **Reading (corrected by the independent review):** the screen does not confirm same-claim share-class pairs whose
+  relative price has year-long excursions: yearly mean log price ratios move by 2-30% (HEI/HEI.A 0.35-0.62;
+  LBTYA/LBTYK -0.065..+0.074; DISCA/DISCK 0.009-0.153; TFCF/TFCFA -0.036..+0.131), and Berkshire A traded at premia
+  over 1,500 B in 1999-2000, 2009 and 2023 -- its 15 unconfirmed windows contain those episodes. Most of these classes
+  are voting / non-voting pairs with no conversion holding the ratio; Berkshire's conversion (A into B) bounds one side
+  only. So whether the non-confirmations are misses depends on calling such pairs "tied": the screen confirms a
+  relationship only when the spread stays tight for a decade. **The pre-registered prediction failed** (>= 2/3 of
+  testable pairs; Berkshire in every window). Consistent with C-012: relationships that revert slowly or drift are below
+  the screen's detection at this window and cutoff.
+- **Robustness:** under the Tier 2 family's BH cutoff (6.607e-5; m = 444,366, 598 rejected) Berkshire confirms in 8 of 20
+  windows; the pair count is unchanged (next-lowest pair minima: HEI 1.1e-4, TFCF 0.022, GOOG 0.023). LBRDA/LBRDK rests
+  on one window (p 1.4e-6; the other 4.2e-4); no grid-offset arm.
 - **Reproduction check (real data):** the A7 run itself tested 7 windows of these pairs (CMCSA/CMCSK, DISCA/DISCK,
-  GOOG/GOOGL, TFCF/TFCFA, in Tier 2 and Tier 3); this script reproduces all 7 p-values exactly (max |dp| 0) with
-  identical window end dates.
+  GOOG/GOOGL, TFCF/TFCFA, in Tier 2 and Tier 3); this script reproduces all 7 p-values exactly with identical window end
+  dates (re-checked by the reviewer). BH cutoff recomputed over all 1,842,274 Tier 3 windows: identical.
+- **Deviations from the pre-registration (disclosed):** prices built with `build_log_prices_and_returns_bounded`
+  (lookback 50 years, float32), as the scan's main() does, not `build_log_prices_and_returns` as written; candidacy gates
+  not applied in the "as run" arm (no effect here: the real Tier 3 tested the same 7 windows).
 - **Reproduce (CachyOS):** `python research/p2_screen.py` -> output/research/p2_screen_{windows,pairs}.parquet; log
   logs/p2_screen_20261202.log; code 3db46911.
-- **Status: REGISTERED (pending independent review).**
+- **Status: REPLICATED with qualifications** (independent adversarial review 2026-12-02: QUALIFY; findings re-derived
+  by me: ratio ranges, membership spells (0 for HEI 32678, 85945, LBRDA/K, LBTYA/K, Z/ZG, BRK.A 17778; 1 for BRK.B), Tier 2
+  cutoff and Berkshire 8/20).
 - **Caveats:** 12 pairs; window timing fixed by each pair's first both-priced date; the cutoff is the real family's (12
-  pairs' windows not added to it); Berkshire's legs entered the cache after A7, so the A7 screen never saw that pair.
-- **Market-structure reading:** fails as a statement about the screen if share-class ratios drift for reasons a
-  practitioner would not call a tie (changing voting premia, index inclusion of one class) -- then the screen is right
-  not to call them cointegrated, and the limitation is in what "mechanically tied" means, not in the screen.
+  pairs' windows not added); Berkshire's legs entered the cache after A7, so the A7 screen never saw that pair; two
+  pairs' largest daily log-ratio jumps (DISCA/DISCK 0.18, HEI 0.14) not inspected.
+- **Market-structure reading:** the data show the condition that limits the claim: share-class ratios drift with voting
+  premia and one-sided conversion bounds, so "the screen misses ties" holds only for a definition of tie that allows
+  decade-scale drift.
