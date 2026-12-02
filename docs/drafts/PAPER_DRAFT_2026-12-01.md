@@ -136,9 +136,10 @@ so this says nothing about the far tail where the screen's actual cutoff lies.
 
 A screen that finds almost nothing raises the objection that the test is broken. For the screen itself the answer is the
 placebo: it finds 92 of 92 planted 5-day relationships that reach the test. The share-class control asks a narrower
-question -- whether the underlying stationarity test, in a simpler yearly form, detects ties that exist by contract. It
+question -- whether the underlying stationarity test, in a simpler yearly form, detects pairs whose cash-flow claims are
+identical by contract. It
 does not validate the screen as run: the screen excludes same-company pairs and tests ten-year windows at a far stricter
-cutoff. The cleanest pairs for this purpose are those whose tie is contractual: two share classes of one company with the same claim on dividends and liquidation, the
+cutoff. The cleanest pairs for this purpose are two share classes of one company with the same claim on dividends and liquidation, the
 calibration group Farago & Hjalmarsson (2019) used for the same reason. We pre-registered a yearly version of the test
 (slope fixed at one, Benjamini-Hochberg within each year, a placebo Monte Carlo null of the identical procedure) before
 computing any real statistic [C-011]. On the 12 liquid same-claim pairs of 2000-2024 (92 testable pair-years), it
@@ -151,6 +152,17 @@ The control also shows the limits. Berkshire Hathaway's two classes supply 14 of
 And 72% of these contractually tied pair-years are not confirmed within a year: the test's power is 0.91 for a 5-day
 half-life and 0.16 for 20 days. A one-year non-rejection says little, and a long-window screen at a strict cutoff sees
 only the fastest, most persistent ties -- which is what the placebo showed.
+
+We then ran the same 12 pairs through the screen itself -- its own ten-year windows, two-direction test and real
+cutoff, with only the same-company rule switched off -- after writing down the expected result [C-014]. The
+expectation failed. Nine pairs have at least one ten-year window; the screen confirms two of them (Berkshire Hathaway in
+5 of its 20 windows, Liberty Broadband in 1 of 2), and with its liquidity and index-membership gates applied, as it
+actually runs, none of the four pairs that remain testable. The rerun reproduces exactly the seven windows of these pairs
+that the real screen tested. The non-confirmations are not data errors: the classes' relative prices make year-long
+excursions of 2 to 30% (voting premia move; Berkshire's conversion right bounds only one side), and the screen confirms
+a relationship only when its spread stays tight for a decade. Whether that counts as missing a tie depends on the
+definition of a tie; what it shows is that the screen's notion of a relationship is narrower than "two securities with
+the same cash-flow claim".
 
 ## 4. The pre-registered test
 
