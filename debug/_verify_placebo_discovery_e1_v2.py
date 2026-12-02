@@ -121,8 +121,11 @@ with tempfile.TemporaryDirectory() as td:
                        "return_scores": ["", ""]})
     m.to_parquet(os.path.join(real, "sp500_membership_history.parquet"))
     lm.to_parquet(os.path.join(real, "wrds_label_permno_final.parquet"))
+    ms = pd.DataFrame({"permno": pd.array([10001, 10002], dtype="Int64"), "permco": pd.array([501, 502], dtype="Int64"),
+                       "comnam": ["A CO", "B CO"]})
+    ms.to_parquet(os.path.join(real, "crsp_full_security_master_v2.parquet"))
     linked = True
-    for fn in ("sp500_membership_history.parquet", "wrds_label_permno_final.parquet"):
+    for fn in ("sp500_membership_history.parquet", "wrds_label_permno_final.parquet", "crsp_full_security_master_v2.parquet"):
         try:
             os.symlink(os.path.join(real, fn), os.path.join(dst, fn))
         except OSError:          # Windows without symlink privilege: copies (the link case runs on CI / CachyOS)
@@ -141,6 +144,16 @@ with tempfile.TemporaryDirectory() as td:
           and L2.set_index("label").loc["PERMNO990000", "permno"] == 990000
           and len(sp) == 1 and sp["mbrstartdt"].iloc[0] == pd.Timestamp("2005-01-01"),
           f"{len(M2)} {len(L2)}{'' if linked else ' (no symlink privilege here: copy case only)'}")
+    # 6b (2026-12-01): the pool step now removes pairs with a leg lacking a company id (fail closed, BUG-D124 class).
+    # A US plant must resolve to a company of its OWN -- not None (it would be dropped) and not its base's (the true
+    # plant-base pair would be removed as same company). The real master copy must stay unchanged.
+    from research.clean_pool_identity_pairs import company_ids, same_company
+    MS2 = parquet_io.read_parquet(os.path.join(dst, "crsp_full_security_master_v2.parquet"))
+    ids = company_ids(["PERMNO990000", "BBB", "AAA"], L2, MS2[["permno", "permco"]])
+    real_ms_unchanged = len(parquet_io.read_parquet(os.path.join(real, "crsp_full_security_master_v2.parquet"))) == 2
+    check("6b US plant has its own company id (not None, not its base's); real master unchanged",
+          ids.get("PERMNO990000") is not None and not same_company("PERMNO990000", "BBB", ids)
+          and ids.get("BBB") is not None and real_ms_unchanged, f"{ids.get('PERMNO990000')} vs base {ids.get('BBB')}")
 
 # 7
 real_w = pd.DataFrame({"arm": ["us"] * 1000, "pvalue": np.r_[np.full(20, 1e-5), np.full(980, 0.5)],

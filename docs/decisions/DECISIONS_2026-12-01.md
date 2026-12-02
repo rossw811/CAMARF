@@ -52,3 +52,11 @@
    earlier. The 28 reach only the full-sample Tier 1 screen (2,554 pairs with an FX leg, 7 confirmed, including reciprocal
    pairs such as FX_NZDUSD/FX_USDNZD; 903 Tokyo-leg pairs); 0 Tier 2 / Tier 3 windows and 0 pool pairs (checked on the A7
    files). Draft s2, outline and HANDOFF corrected.
+8. **Send date and seed extension (Ross, 2026-12-02: "keep going, send date is next friday" = Friday 2026-12-11).**
+   Five more E1 v2c seeds, declared here before any runs: 20261029, 20261030, 20261031, 20261101, 20261102; same
+   pipeline (debug/_tmp_chain_e1_v2c_ext_20261202.sh), pooled with seeds 20261024-28 by the same estimator (mean of
+   per-seed false shares; between-seed t interval, now 9 df; recovery pooled over plants). All ten are reported, whatever
+   they show. Code differences from seeds 4-5 (8ac069709): the fail-closed pool rule (139d531b) and US plants given their
+   own PERMCO in the placebo master copy (needed so that rule does not drop them); the chain stops if the rule removes any
+   planted pair. The false share reads Tier 3 windows, so the pool rule cannot change it. Scope freeze until the send:
+   only work the paper cites (decision list 2026-12-01 #1-#7).

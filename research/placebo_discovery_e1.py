@@ -405,6 +405,7 @@ def plant_grid(episodic: bool = False) -> pd.DataFrame:
 
 
 _REF_MEMBERSHIP, _REF_LABELMAP = "sp500_membership_history.parquet", "wrds_label_permno_final.parquet"
+_REF_MASTER = "crsp_full_security_master_v2.parquet"   # PERMNO -> PERMCO, read by clean_pool_identity_pairs
 
 
 def _replace_link_with_copy(path: str) -> pd.DataFrame:
@@ -440,6 +441,17 @@ def install_us_plant_refs(dst: str, plants: pd.DataFrame) -> None:
     mb = pd.concat([mb] + new_mb, ignore_index=True).astype({"permno": mb["permno"].dtype})
     lm.to_parquet(os.path.join(dst, _REF_LABELMAP), index=False)
     mb.to_parquet(os.path.join(dst, _REF_MEMBERSHIP), index=False)
+    # 2026-12-01: each US plant is a company of its own in the master copy (PERMCO = its fake PERMNO). The pool step
+    # removes pairs with a leg lacking a company id (fail closed, BUG-D124 class); without this every US plant pair
+    # would be dropped. Its own PERMCO, not the base's, or the true plant-base pair would be removed as same company.
+    ms = _replace_link_with_copy(os.path.join(dst, _REF_MASTER))
+    fakes = [int(str(p)[len("PERMNO"):]) for p in us["plant"]]
+    clash = set(fakes) & set(pd.to_numeric(ms["permco"], errors="coerce").dropna().astype(int))
+    if clash:
+        raise ValueError(f"fake PERMCOs {sorted(clash)[:5]} already used by real companies")
+    add_ms = pd.DataFrame({"permno": fakes, "permco": fakes})
+    ms = pd.concat([ms, add_ms], ignore_index=True).astype({"permno": ms["permno"].dtype, "permco": ms["permco"].dtype})
+    ms.to_parquet(os.path.join(dst, _REF_MASTER), index=False)
 
 
 def _member_share(dates: pd.DatetimeIndex, spells: pd.DataFrame) -> float:
