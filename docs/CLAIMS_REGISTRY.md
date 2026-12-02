@@ -502,3 +502,28 @@ The C-entries below are claims re-derived one by one on current data.
 - **Market-structure reading:** the data show the condition that limits the claim: share-class ratios drift with voting
   premia and one-sided conversion bounds, so "the screen misses ties" holds only for a definition of tie that allows
   decade-scale drift.
+
+## C-015 — A8 holdout by discovery arm and before costs (descriptive, POST HOC; 2026-12-02)
+- **Claim (descriptive, not a test; arms and gross basis chosen after A8 was known):** on the A8 primary-arm holdouts
+  (same trades, dollar P&L, seal, splits and embargo as C-006), across all 216 configurations (equal-notional daily
+  Sharpe; median over configurations / share positive): **US-US gated** pairs lose before costs in 7 of 8 pool x split
+  cells (gross median -0.48..+0.02; 13-54% of configurations positive) and in every cell after costs; **international**
+  (k1) gain before costs (gross median +0.04..+0.16, 54-79% positive) and lose after (net -0.08..-0.24); **mixed
+  (US-international)** gain before and after costs in every cell (net median +0.07..+0.35, 56-91% positive); k2
+  international is near zero. Dev-selected configurations (capital-sim Sharpe, net), mixed positive in 6 of 8 cells,
+  international 5 of 8, US-US 1 of 8. Reading allowed: the arms whose real discovery rate exceeds the placebo (C-012:
+  international, mixed) trade better than the arm that does not (US-US); costs remove the international gross gain.
+- **FIRST caveat -- non-synchronous closes:** a mixed pair compares a US close with a home-market close taken hours
+  earlier; stale-price differences mean-revert mechanically, which can produce both excess cointegration and paper P&L
+  that is not executable at those closes. Not yet separated from a real effect (a one-day-delayed execution check would
+  test it; not run -- methodology decision for Ross). The C-012 placebo's treatment of non-synchronicity is unchecked.
+- **Other caveats:** post hoc (seven-plus looks at the same holdout span); configurations are strongly dependent, so
+  "share positive" is not a count of independent results; mixed trade counts are small (median per configuration k1
+  116-218, k2 13-36); a capital-sim replay of one arm's trades is not that arm's share of the joint book; no DSR or PBO
+  is computed for any arm. Intraday (6 pairs, 8 trades per configuration) negative throughout.
+- **Reproduce (CachyOS):** `python research/a8_by_arm_gross.py` (code 3b4d4e8a; stops unless the selected
+  configurations' capital-sim net Sharpes reproduce summary.parquet in all 8 cells -- they did) ->
+  output/research/a8_by_arm_gross_{selected,all}.parquet; log logs/a8_by_arm_gross_20261202.log.
+- **Status: REGISTERED (pending independent review).** Not citable as evidence of an edge in any arm.
+- **Market-structure reading:** fails if the mixed arm's gain is the non-synchronous-close artifact (likely candidate)
+  or if international legs' costs are understated (thin Compustat Global names, borrow, FX).
