@@ -7,9 +7,15 @@
   gross-of-cost Sharpes; more E1 seeds; share classes through the real screen; code fixes R1-R4 (input manifests,
   fail-closed BUG-D124 class, retire old label map, untrack superseded summary.parquet); README front door / PAPER.md
   superseded / CLAUDE.md universe line; sealed-test power + opening date; Ross writes the one-sentence claim himself.
-- Universe re-derived (DECISIONS_2026-12-01 #5, BUG-D125): 41,993 series with data = 26,106 CRSP (from 1925-12-31) +
-  15,887 Compustat Global (trfd total return, from 1983-12-30); the "4,202 split-only" were 4,173 empty files. Draft s2
-  date filled; s2/s7 now say total return throughout.
+- Universe re-derived (DECISIONS_2026-12-01 #5, corrected #7, BUG-D125): 41,993 series with data = 26,078 CRSP (from
+  1925-12-31) + 15,887 Compustat Global (trfd total return, from 1983-12-30) + 26 FX rates (to 2025-02-07, no volume) +
+  2 price-only Tokyo listings (from 2023); the last 28 reach only the full-sample screen (Tier 1: 2,554 FX-leg pairs, 7
+  confirmed incl. reciprocal FX pairs; 0 Tier 2/3 windows, 0 pool pairs). Draft s2 corrected.
+- 2026-12-01 late: Ross took all 8 recommendations; claim focus = blind spot + false share by market, tied to the trading
+  null (DECISIONS #6). Done: C-012 real-run code version confirmed (A7, fb8929e3); R2 fail-closed (139d531b; real pools
+  unchanged k1 797 / k2 69, edge-accounting pools unchanged, C-010 gated sets unchanged). Next: R1/R3/R4/R5 re-derivation,
+  by-arm + gross from A8, share classes through the screen (expected result committed first), capped-entry edge
+  accounting, 5 more E1 seeds (now required). Waiting on Ross: own wording of the claim, send date (~1 week realistic).
 ## 2026-12-01 (late): PAPER REDRAFT -- full first draft at docs/drafts/PAPER_DRAFT_2026-12-01.md (all sections but appendices)
 - Claim power-first (Ross, DECISIONS_2026-12-01 #2; wording corrected: calendar holdouts, not "sealed"; universe 46,218 WRDS
   series, not ~44,700). All gates reviewed + registered: C-006 (A8), C-009 (A8 code), C-011 (P2), C-012 (E1), C-013 (N14).

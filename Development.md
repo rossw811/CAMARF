@@ -31876,3 +31876,28 @@ CPU recheck in a 1e-9 band (selection-preserving by design and by synthetic test
 result changed), parquet_io.read_parquet (same pandas reader, Arrow opens the file); _eg_worker, BH, gates unchanged;
 the other analysis.py hunks are SpreadModel half-life (BUG-D123) and AnalysisPipeline, not on the scan path. Basis
 stated in C-012: synthetic tests, not a real re-run of the real arm under the later code.
+
+### Session 2026-12-01 (late, cont.): R2 fail-closed fixed; universe breakdown corrected a third time (FX, Tokyo)
+**R2 re-derived, then fixed failing-first** (`debug/_verify_clean_pool_fail_closed.py` 1/5 on the old code -> 5/5; ten
+related verify tests pass; commit 139d531b):
+- `placebo_discovery_e1.score` turned a missing pool file into an empty pool (every plant "not found"). Real effect on
+  C-012: none -- all five seeds have both pools, non-empty (k1 253-830, k2 44-70 1D pairs). Now raises.
+- `clean_pool` cached returns by symbol only. A leg first loaded at 1D was reused for a 1h pair; daily and hourly stamps
+  never overlap, so the identity check returned NaN and the pair was kept unchecked. Real A7/A8 k1: exactly the 5 1h pairs
+  with one leg first seen at 1D (CMS/PPL, CMI/FTV, ALGN/UPS, ALGN/FDX, ALGN/TER); SPY/VOO and ALGN/PINS (both legs first
+  seen at 1h) were checked. Now keyed by (symbol, tf).
+- Fail closed: a pair whose identity check cannot run (`identity_unchecked`) or with a leg lacking a company id
+  (`company_unknown`, the BUG-D124 mechanism at the pool step; D15's rule) is removed and counted.
+- Real-data dry runs (CachyOS, nothing overwritten): PIT k1 797 / k2 69 kept, identical sets, 0 unchecked, 0 unknown;
+  the 5 1h pairs now checked (identical share 0-0.0004). Edge-accounting whole-history pools k1 457 / k2 30 identical. N2
+  (C-010): 13 of its 1,722 listed pairs would now be removed, none in the gated sets or the PIT pools; 5 are in the
+  first-cut ungated-clean count (714 -> 709; 59 common returns vs MIN_COMMON 60), 8 have an FX or unmapped leg.
+- BUG-D124 at `full_universe_eg_confirmation.drop_same_company` (the descriptive full-universe screen) is NOT changed:
+  fail-closed there would drop every futures/crypto/FX label (none is a company), a scope change; the right fix is mapping
+  yfinance labels to CRSP/GVKEY. Left open.
+**Universe breakdown, third correction (DECISIONS #7):** while checking N2's flagged pairs, FX legs appeared in Tier 1.
+The 26,106 "CRSP" included 26 FX rate series (WRDS cache FX_*_1D.parquet, close only, to 2025-02-07) and 2 Tokyo listings
+(7267.T, 8058.T). Corrected: 26,078 CRSP + 15,887 Compustat Global + 26 FX + 2 Tokyo = 41,993. They reach Tier 1 only
+(2,554 FX-leg pairs, 7 confirmed incl. reciprocal FX pairs), 0 Tier 2/3 windows, 0 pool pairs. Also wrong in #5: "all to
+2025-12-31" (latest date, not every series). Not yet established: where the FX files came from (mtime 2026-07-27) and
+whether Tier 1 should include them; the paper now states it.

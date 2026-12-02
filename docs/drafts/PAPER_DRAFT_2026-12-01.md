@@ -53,12 +53,16 @@ claims that did not survive, and Section 7 the limitations.
 
 ## 2. Data
 
-The screen runs on 41,993 daily total-return series from WRDS with price data: 26,106 US listings from CRSP and 15,887
-international listings from Compustat Global, the latter built from the vendor's total-return factor (checked against
-known dividends) and converted to US dollars. A further 4,173 cached US files hold no price and contribute nothing.
+The screen runs on 41,993 daily series from the WRDS cache with price data: 26,078 US listings from CRSP and 15,887
+international listings from Compustat Global, both total return -- the latter built from the vendor's total-return
+factor (checked against known dividends) and converted to US dollars -- plus 26 US-dollar exchange rates (1971 to
+2025-02-07) and two Tokyo listings with prices only (from 2023). These 28 enter only the full-sample screen: the
+exchange rates carry no volume (so never pass the liquidity gate) and the Tokyo series are shorter than one 2,520-bar
+window, so none reaches the windowed scan or the trading pools. A further 4,173
+cached US files hold no price and contribute nothing.
 Other sources the project holds (yfinance, Binance, Interactive Brokers) do not enter discovery. US pairs are gated on point-in-time S&P 500 membership (2,084 membership
 spells; 26,067 series resolved to CRSP PERMNOs) and every pair on rolling dollar volume of at least $25M. The US series run
-from 1925-12-31 and the international ones from 1983-12-30 (median start 1994 and 1999), all to 2025-12-31. Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
+from 1925-12-31 and the international ones from 1983-12-30 (median start 1994 and 1999); no series has data after 2025-12-31 (most delisted series end earlier). Data from 2026-01-01 (daily) and 2026-10-21 (intraday) are sealed: no live cache holds a sealed row, writers
 route such rows to a vault, and the analysis drops anything past the seal.
 
 Price data are cleaned under rules fixed in code and tested: gaps of more than five consecutive missing bars are masked,

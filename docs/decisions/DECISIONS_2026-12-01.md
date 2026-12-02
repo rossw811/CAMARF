@@ -44,3 +44,11 @@
    seed, so whether THEY trade better than US pairs is the test that ties (4) to (5); (iii) C-012's false share is a
    share of real WINDOWS at the cutoff, not of pairs -- wording must say so unless a pair-level share is derived.
    Final wording: Ross's.
+7. **Third correction (mine, 2026-12-01 late) to #5's breakdown:** the "26,106 CRSP" counted every non-GVKEY label. By
+   label type the A7-era 41,993 = 26,078 CRSP (20,441 ticker + 5,637 PERMNO labels) + 15,887 Compustat Global + 26 FX
+   rates (FX_*, close only, 1971 .. 2025-02-07, no volume column) + 2 price-only Tokyo listings (7267.T, 8058.T, from
+   2023-01-02, 783 bars). The "28 US and 1 Compustat Global with data" without total return were these 28 plus
+   GVKEY335486_01W. #5's "all to 2025-12-31" is wrong: 2025-12-31 is the latest date (no sealed row); 28,627 series end
+   earlier. The 28 reach only the full-sample Tier 1 screen (2,554 pairs with an FX leg, 7 confirmed, including reciprocal
+   pairs such as FX_NZDUSD/FX_USDNZD; 903 Tokyo-leg pairs); 0 Tier 2 / Tier 3 windows and 0 pool pairs (checked on the A7
+   files). Draft s2, outline and HANDOFF corrected.
