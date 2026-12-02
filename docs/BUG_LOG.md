@@ -322,10 +322,15 @@ the full context stays in `Development.md`.
   own future (QQQ/NQ=F), short-sample SPAC pairs (IGTA/MLAI, ICCT/PNAC, ALTU/LFTR) and one GVKEY relationship four times.
   The PIT strategy pools are NOT affected (checked: every k1/k2 symbol has a company id). Fail-open default is the root
   cause; fix (fail-closed or map yfinance labels to CRSP/GVKEY) not designed yet. Write-up: Development.md 2026-12-01.
+  **Partly fixed 139d531b (pool step):** `clean_pool` now removes a pair with a leg lacking a company id
+  (`company_unknown`) and a pair whose identity check cannot run (also fixed: its return cache ignored the timeframe);
+  real pools unchanged. Still open at `full_universe_eg_confirmation.drop_same_company` (needs label mapping, not
+  fail-closed: futures/crypto/FX labels have no company).
 - **BUG-D125 (OPEN, 2026-12-01; reporting, results unaffected so far):** `wrds_deep_history_episodic_scan.load_wrds_universe`
   labels its counts by price column, not by source, and counts files with no price as loaded: its log line "42,016
   total-return-adjusted (CRSP), 4,202 split-only-adjusted (Compustat Global)" (A7) meant 41,993 series with data =
-  26,106 CRSP + 15,887 Compustat Global (trfd total return), plus 4,173 empty US files. The wrong labels reached the paper
+  26,106 CRSP + 15,887 Compustat Global (trfd total return), plus 4,173 empty US files. **Corrected again (DECISIONS
+  2026-12-01 #7):** the 26,106 held 26 FX rates and 2 Tokyo listings; 26,078 CRSP + 15,887 CG + 26 FX + 2 = 41,993. The wrong labels reached the paper
   draft, the outline and DECISIONS_2026-12-01 #4 (corrected #5). Empty files cannot enter a correlation; not checked:
   whether their NaN-only dates enter the shared calendar of build_log_prices_and_returns. Fix not made (log by source,
   count non-empty only, decide whether to drop empty files at load). Evidence: debug/_derive_universe_date_range_20261201.py.
