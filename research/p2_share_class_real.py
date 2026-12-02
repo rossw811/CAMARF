@@ -94,6 +94,10 @@ def main(src: str = os.path.join(ROOT, "output", "cache", "wrds")):
     os.makedirs(pp.OUT, exist_ok=True)
     R.to_parquet(os.path.join(pp.OUT, "p2_real_pairyears.parquet"))
     Sm.to_parquet(os.path.join(pp.OUT, "p2_real_summary.parquet"))
+    if os.path.abspath(src) == os.path.join(ROOT, "output", "cache", "wrds"):   # manifest only for the real cache run
+        sys.path.insert(0, os.path.join(ROOT, "research"))
+        from pipeline_stages import stage   # council 2026-12-01 R1: input manifest
+        stage("p2_share_class_real").record()
     pd.set_option("display.width", 200)
     print("\n== P2 real vs placebo null (Monte Carlo p; success = gated fixed_adf mc_p < 0.05)\n" + Sm.round(4).to_string())
     h = Sm[(Sm.family == "gated") & (Sm.test == CHOSEN)].iloc[0]

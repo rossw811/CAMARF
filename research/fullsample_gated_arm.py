@@ -151,6 +151,8 @@ def main():
     S, M = compare(tier1, t2, t3, pools, Config.STATS.FDR_ALPHA, _real_cleaner())
     S.to_parquet(os.path.join(R_DIR, "fullsample_gated_arm_summary.parquet"), index=False)
     M.to_parquet(os.path.join(R_DIR, "fullsample_gated_arm_pairs.parquet"), index=False)
+    from pipeline_stages import stage   # council 2026-12-01 R1: input manifest
+    stage("fullsample_gated_arm").record()
     with pd.option_context("display.width", 250, "display.max_columns", 40):
         print(S.T.to_string())
     for k in (1, 2):

@@ -296,6 +296,10 @@ def phase_eval():
         pd.concat(shap_rows).to_parquet(os.path.join(R_DIR, f"edge_accounting_shapley_k{k}.parquet"), index=False)
         _capsim_corners(T, k, eval_spans(T, Config.DATA.SEALED_FROM)).to_parquet(
             os.path.join(R_DIR, f"edge_accounting_capsim_k{k}.parquet"), index=False)
+    # council 2026-12-01 R1: input manifest (code, input fingerprints, commit, output fingerprints)
+    from pipeline_stages import stage
+    stage("edge_accounting").record()
+    print("lineage: recorded 'edge_accounting'", flush=True)
 
 
 def _capsim_corners(T, k, sp):

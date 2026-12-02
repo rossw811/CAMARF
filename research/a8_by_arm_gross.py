@@ -106,6 +106,8 @@ def main():
     SEL.to_parquet(OUT_SEL, index=False)
     ALL.to_parquet(OUT_ALL, index=False)
     print(f"reproduction OK ({len(chk)} cells); wrote {OUT_SEL}, {OUT_ALL}")
+    from pipeline_stages import stage   # council 2026-12-01 R1: input manifest
+    stage("a8_by_arm_gross").record()
     print(SEL.pivot_table(index=["pool", "split"], columns=["subset", "basis"], values="capsim_sharpe").round(3).to_string())
     A = ALL.groupby(["pool", "split", "subset", "basis"]).agg(
         median_eqn=("eqn_sharpe", "median"), share_pos=("eqn_sharpe", lambda x: float((x > 0).mean())),

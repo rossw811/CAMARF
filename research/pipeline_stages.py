@@ -91,6 +91,29 @@ def _declare(lin: Lineage) -> Lineage:
                                        "pnl_dollar.py", "backtest.py", "deflated_sharpe.py"],
               inputs=["clean_pools", "squeeze_features", "docs/PREREGISTRATION_STRATEGY_SEARCH_2026-09-27.md"],
               outputs=[f"{_R}/strategy_search"])
+    # Claim scripts (council 2026-12-01 R1: input manifests for every paper-cited result). Each records after a
+    # successful run; inputs name upstream stages where one exists, else files/directories.
+    lin.stage("edge_accounting",   # C-009; recorded by the eval phase over the trade files the run phase wrote
+              code=["research/edge_accounting.py", "research/clean_pool_identity_pairs.py", "backtest.py",
+                    "pnl_dollar.py", "portfolio_sim.py", "portfolio_math.py", "research/pit_wfa_trade_bootstrap.py"]
+              + _CORE,
+              inputs=["clean_pools", "comparison_arms", "output/results_wholehistory", "output/results/1D"]
+              + [f"{_R}/edge_accounting_trades_{a}_k{k}.parquet" for a in ("wh", "pit") for k in (1, 2)],
+              outputs=[f"{_R}/edge_accounting_{n}k{k}.parquet" for n in ("", "shapley_", "capsim_") for k in (1, 2)])
+    lin.stage("fullsample_gated_arm",   # C-010
+              code=["research/fullsample_gated_arm.py", "research/clean_pool_identity_pairs.py"] + _CORE,
+              inputs=["episodic_scan", "clean_pools"],
+              outputs=[f"{_R}/fullsample_gated_arm_{n}.parquet" for n in ("pairs", "summary")])
+    lin.stage("p2_share_class_real",   # C-011
+              code=["research/p2_share_class_real.py", "research/p2_placebo_power.py", "research/p2_share_class_family.py",
+                    "docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md"],
+              inputs=["output/cache/wrds", f"{_R}/p2_placebo_null_distribution.parquet"],
+              outputs=[f"{_R}/p2_real_{n}.parquet" for n in ("pairyears", "summary")])
+    lin.stage("a8_by_arm_gross",   # descriptive, post hoc (DECISIONS_2026-12-01 #6)
+              code=["research/a8_by_arm_gross.py", "research/strategy_search.py", "pnl_dollar.py", "portfolio_sim.py",
+                    "portfolio_math.py"],
+              inputs=["strategy_search", "clean_pools"],
+              outputs=[f"{_R}/a8_by_arm_gross_{n}.parquet" for n in ("selected", "all")])
     return lin
 
 
