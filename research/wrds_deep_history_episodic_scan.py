@@ -86,7 +86,6 @@ from data_wrds import sp500_members_asof
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _WRDS_CACHE_DIR = os.path.join(_ROOT, "output", "cache", "wrds")
 _OUT_DIR = os.path.join(_ROOT, "output", "research")
-_SYMBOL_PERMNO_MAP_PATH = os.path.join(_WRDS_CACHE_DIR, "symbol_permno_map.parquet")
 _SP500_MEMBERSHIP_PATH = os.path.join(_WRDS_CACHE_DIR, "sp500_membership_history.parquet")
 
 TF_LABEL = "1D_wrds"  # distinct label -- NOT the production "1D" tf_label, to avoid any risk

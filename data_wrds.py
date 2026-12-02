@@ -1558,13 +1558,13 @@ def fetch_compustat_fundamentals(db):
     Moved from research/build_wrds_supplementary_data.py, unchanged --
     see that script's own docstring for the full scoping rationale (why
     these specific fields, why CCM-linked, why NOT the full comp library)."""
-    permno_map_path = os.path.join(_OUT_DIR, "symbol_permno_map.parquet")
-    if not os.path.exists(permno_map_path):
-        log.warning(f"{permno_map_path} not found -- run build_symbol_permno_map() "
-                    f"first. Skipping Compustat fundamentals.")
+    # 2026-12-02 (council R3): PERMNOs from the content-verified map (BUG-D117), not symbol_permno_map (wrong security
+    # for ~1,959 labels)
+    try:
+        permnos = sorted(set(label_permno_map().values()))
+    except FileNotFoundError as e:
+        log.warning(f"{e}. Skipping Compustat fundamentals.")
         return
-    permno_map = parquet_io.read_parquet(permno_map_path)
-    permnos = permno_map["permno"].dropna().astype(int).unique().tolist()
     log.info(f"Fetching Compustat fundamentals for {len(permnos)} permnos (via CRSP-Compustat "
              f"Merged link, standard indfmt/datafmt/popsrc/consol filter)...")
 
@@ -1699,13 +1699,12 @@ def fetch_ibes_price_targets(db):
     select_extra = ", ".join(f"p.{c}" for c in optional_cols)
     select_extra = (", " + select_extra) if select_extra else ""
 
-    permno_map_path = os.path.join(_OUT_DIR, "symbol_permno_map.parquet")
-    if not os.path.exists(permno_map_path):
-        log.warning(f"{permno_map_path} not found -- run build_symbol_permno_map() first. "
-                    f"Skipping IBES price targets.")
+    # 2026-12-02 (council R3): PERMNOs from the content-verified map (BUG-D117), not symbol_permno_map
+    try:
+        permnos = sorted(set(label_permno_map().values()))
+    except FileNotFoundError as e:
+        log.warning(f"{e}. Skipping IBES price targets.")
         return
-    permno_map = parquet_io.read_parquet(permno_map_path)
-    permnos = permno_map["permno"].dropna().astype(int).unique().tolist()
     permnos_sql = ",".join(str(p) for p in permnos)
 
     date_filter = ""

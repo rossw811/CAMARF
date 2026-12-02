@@ -41,10 +41,14 @@ def main():
             f(os.path.join(d, "missing.parquet")); check("missing_raises", False)
         except FileNotFoundError:
             check("missing_raises", True)
-    files = {"research/wrds_deep_history_episodic_scan.py": "load_membership_gate",
-             "universe_loader.py": None, "research/apply_crsp_volume_adjustment.py": "main",
-             "research/clean_pool_identity_pairs.py": "build_company_ids"}   # main delegates to it (2026-10-20 refactor)
-    for path, fn in files.items():
+    files = [("research/wrds_deep_history_episodic_scan.py", "load_membership_gate"),
+             ("universe_loader.py", None), ("research/apply_crsp_volume_adjustment.py", "main"),
+             ("research/clean_pool_identity_pairs.py", "build_company_ids"),   # main delegates to it (2026-10-20 refactor)
+             # 2026-12-02 (council R3): the whole discovery scan (a dead _SYMBOL_PERMNO_MAP_PATH remained) and the two
+             # data_wrds fetchers that still scoped their PERMNO list by the old symbol_permno_map
+             ("research/wrds_deep_history_episodic_scan.py", None),
+             ("data_wrds.py", "fetch_compustat_fundamentals"), ("data_wrds.py", "fetch_ibes_price_targets")]
+    for path, fn in files:
         s = open(os.path.join(ROOT, path), encoding="utf-8").read()
         body = s
         if fn:
