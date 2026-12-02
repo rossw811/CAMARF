@@ -35,3 +35,12 @@
    Development.md 28642) -- "split-adjusted price only" in #4, the draft s2/s7 and the outline was wrong. Paper text: "about
    42,000 series". The empty files cannot enter correlation (no bars); whether their NaN-only dates widen the shared
    calendar is not checked (BUG-D125, open).
+6. **Claim focus (Ross, 2026-12-01 late):** of five drafted claim sentences, "i like 3 and 4 and i think those should
+   be our focuses. but if we can tie #5 like you recommended even better." Focus = (3) the screen's measured blind spot
+   (planted-relationship recovery, C-012 a-c) and (4) the false share of confirmations by market (C-012 d), tied to (5)
+   the pre-registered trading null (C-006 A8). Consequences I flagged: (i) the US false share 0.60 [0.23, 0.97] becomes a
+   headline number, so the additional E1 seeds move from "if the send date allows" to required before sending; (ii)
+   trades by arm (decision list #2) becomes central -- international and mixed pairs show rejections above every placebo
+   seed, so whether THEY trade better than US pairs is the test that ties (4) to (5); (iii) C-012's false share is a
+   share of real WINDOWS at the cutoff, not of pairs -- wording must say so unless a pair-level share is derived.
+   Final wording: Ross's.
