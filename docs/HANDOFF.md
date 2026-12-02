@@ -1,3 +1,13 @@
+## 2026-12-02: SEND DATE FRI 2026-12-11 (Ross). Scope frozen to paper-cited work.
+- Running on CachyOS (one heavy job): E1 seed extension (5 seeds, ~12 h each, started 10:13 12-02; log
+  logs/latest/latest_run_e1_v2c_ext_20261202.log); queued behind it: capped-entry edge accounting
+  (latest_run_edge_cap_20261202.log). Light: research/a8_by_arm_gross.py (logs/a8_by_arm_gross_20261202.log).
+- Done 12-02: C-014 (share classes through the real screen; REPLICATED w/ qualifications: 2/9 testable gates off, 0/4 as
+  run, prediction failed); R1 manifests, R3 label maps, R4 untrack; front door (README/PAPER*/CLAUDE.md); sealed-test
+  prereg DRAFT.
+- WAITING ON ROSS: own wording of the claim (focus 3+4 tied to 5); sealed-test draft's two decisions
+  (docs/PREREGISTRATION_SEALED_TEST_DRAFT_2026-12-02.md); untracking trials.json (same kind as summary.parquet).
+- Then: write the by-arm/gross, C-014, seeds and capped-arm results into the draft; abstract/claim from Ross; appendices.
 ## 2026-12-01 (night): 5-lens COUNCIL on the draft DONE -- docs/reviews/COUNCIL_2026-12-01_paper_draft.md
 - Numbers all match the registry; claims overreached. Fixed in wording (c585caaa): errors "hid/created no edge" (X made the
   A4 k2 edge); s5 runs the default config (uncapped entries), not the grid; P2 validates the yearly test, not the screen;
