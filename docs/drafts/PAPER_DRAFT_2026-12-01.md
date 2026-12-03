@@ -415,3 +415,34 @@ supply reasons after the fact:
 The trading rules tested in Section 4 are not taken from this table: their grid, splits, criterion and costs were fixed
 in the pre-registration and its amendments before each pass. The entry threshold in the production configuration
 (z = 3.0) was chosen on outcome data and is used only in the edge accounting of Section 5, which reports it as such.
+
+## Appendix E. The share-class pre-registration and what followed it
+
+**Before the result.** `docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md` was committed (cb891c19) and pushed before
+any real test statistic existed; until then real prices had entered only through coverage counts, the dollar-volume
+gate that defines the family, and the placebo rebuild. It fixes:
+- *Family.* At each year-end 1990-2024, two common-share classes of one company (same PERMCO), each listed for at least
+  two years, declared same-claim from filings (fail-closed; tracking stocks and charter dividend differences excluded).
+  The headline family also requires both legs to pass the $25M rolling dollar-volume gate: 12 pairs, 92 pair-years,
+  2000-2024. An ungated family (89 pairs, 924 kept pair-years) is descriptive.
+- *Test.* Year y's bars only (both legs on at least 80% of the year's calendar days, at least 30 bars), an ADF on the
+  log total-return spread with the slope fixed at 1 and a constant, AIC lags, Benjamini-Hochberg at 5% across the year's
+  testable pairs; a rejection in year y confirms the pair for year y + 1 only.
+- *Null and criterion.* The identical procedure on 199 placebo rebuilds of the same legs (the Section 3.2 sampler,
+  declared seeds). Success: Monte Carlo p < 0.05 for the gated family, i.e. at least 8 confirmed pair-years.
+- *Disclosed in the text:* the lag rule (AIC over Schwert and t-statistic lags) was written after the placebo sizes of
+  two arms were known -- placebo only, before any real statistic.
+
+**The result** (C-011): 26 confirmed pair-years against a null median of 3 and maximum of 8, Monte Carlo p = 0.005
+(the floor for 199 draws).
+
+**After the result, labelled as such.** An amendment of 2026-12-01 did not change the test or the verdict; it fixed
+what travels with every citation: (1) the placebo carries about half of the real spreads' negative lag-1
+autocorrelation, and a harsher parametric null matched to it (MA(1), GARCH(1,1) with t4 errors, real yearly family
+sizes) gives at most 12-14 confirmations, which 26 still clears; (2) the better-sized Schwert-lag arm confirms only 5
+of 92 (p = 0.040); (3) one pair, Berkshire A/B, supplies 14 of the 26; (4) power is high only for fast relations (0.91 at
+a 5-day half-life, 0.16 at 20 days), so 72% of same-claim pair-years are not confirmed within one year; (5) extreme
+p-values are tail extrapolations and are not quoted.
+
+**A second pre-registration** (`docs/PREREGISTRATION_P2_SCREEN_2026-12-02.md`, committed 389fedf9 before any p-value)
+ran the same pairs through the discovery screen itself (Section 3.4, C-014).
