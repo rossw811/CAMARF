@@ -71,7 +71,7 @@ units to per-share prices, and any one-day move above 5x that remains in a total
 segments; trades
 spanning a multi-day price hole are excluded as unexecutable; securities are identified through content-verified PERMNO maps rather than ticker labels. The
 defects found and fixed along the way, and their effect on earlier results, are listed in one changelog table
-[Appendix].
+(Appendix F).
 
 ## 3. What the screen can see
 
@@ -446,3 +446,28 @@ p-values are tail extrapolations and are not quoted.
 
 **A second pre-registration** (`docs/PREREGISTRATION_P2_SCREEN_2026-12-02.md`, committed 389fedf9 before any p-value)
 ran the same pairs through the discovery screen itself (Section 3.4, C-014).
+
+## Appendix F. Defects that changed results
+
+Every defect below was found, fixed with a test that fails on the old code and passes on the new, and followed by a
+re-run where results depended on it; the full record (cause, test, effect) is in `docs/BUG_LOG.md` and
+`docs/ERRATA.md`. Listed are those that touched the discovery chain or the strategy test reported here.
+
+| Defect | What was wrong | Effect and fix |
+|---|---|---|
+| B2/B3 | Backtest P&L in spread units with a hedge ratio re-estimated every bar; costs in dollars | The hedge drift was all of the positive gross P&L on 2,062 real trades; dollar P&L is now the default everywhere |
+| D13-D19 | Data identity: reused tickers assigned to the wrong holder (2,719 of 4,327 reused CRSP tickers), label collisions, local-currency international legs, price-only series | Fixed; discovery re-run |
+| R1.2 | The liquidity gate multiplied international local-currency prices by volume against a dollar threshold (yen listings ~159x too liquid) | Fixed; prices converted to dollars |
+| D112 | Candidate pairs were tested on windows before they first qualified as candidates (selection lookahead) | Causal candidacy date gates every window |
+| D115 | Crashed Engle-Granger tests were dropped from the Benjamini-Hochberg count | Kept with p = 1, as in production |
+| D116 | The second strategy pass reused the first pass's trade files built from the old pools | Output discarded; trade files keyed to the pool |
+| D117 | Both label-to-PERMNO maps named the wrong security for some files (e.g. an ADR mapped to a reused ticker's old holder) | One content-verified map; 147 labels changed a gate decision, no confirmed pair touched; discovery re-run |
+| D118 | International prices ignored quotation units: ~1000x one-day jumps in 698 of 15,094 series (136 of 680 Tier 3 confirmations) | Units applied at fetch; remaining > 5x moves split the series; discovery, pools and strategy test re-run (Amendment 4) |
+| Seal | Nothing enforced the 2026 seal: the Amendment 4 evaluation used trades to 2026-08-11 | Seal enforced in writers and evaluation; re-run |
+| D119 | A trade was booked across an 810-day hole in one leg's prices (+$21,958 per $10k), driving most of one pool's holdout gain | Such trades are excluded as unexecutable and counted (Amendment 5) |
+| D120 | Pool membership used one significance cutoff over the whole history, so pool choice saw later data | Pools are the point-in-time-eligible set (Amendment 5) |
+| D121 | Commission charged on split-adjusted share counts (about $6.9k per $10k leg for a 1931 trade) | Share counts at traded prices |
+| D122 | The rolling dollar-volume series voided a year on one missing volume day; the gate then read volume a median 904 trading days old for international files | Gap-rule mean, dated lookup; discovery re-run (Amendment 7) |
+| D123 | Every spread half-life was estimated on a spread whose hedge was re-fitted daily; a planted 5-day half-life read 107-815 days | Hedge held fixed per estimation window; strategy test re-run (Amendment 8); the registered time stops were not re-sized |
+| D124 (open in part) | A pair whose leg has no company identifier passed the same-company rule | Fixed for the trading pools (fail-closed; pools unchanged); still open in one descriptive screen not used here |
+| D125 (open) | The universe loader's log labelled its counts by price column, not by source | Reporting only; the counts in Section 2 are re-derived by source |
