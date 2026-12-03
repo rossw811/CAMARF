@@ -1,1 +1,1 @@
-291  # 2026-10-19: 338 - 47 (row-by-row verification of docs/drafts/parameter_justification_drafts.csv); may only go down
+281  # 2026-12-02: 291 + 4 new unjustified (K1_SAMPLE, EWMA_WARMUP, stochvol N_SERIES, BURN) - 14 reclassified with recorded reasons (Lo Q, 3 mirrored window constants, 10 fixed RNG seeds); 2026-10-19: 338 - 47; may only go down
