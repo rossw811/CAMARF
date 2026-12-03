@@ -1,3 +1,16 @@
+## 2026-12-02 (night): SAVE-ANYTIME in place; E1 seeds RUNNING again (relaunched 21:35, seed 20261029 fresh at 296fe1ac)
+- **To stop at any time** (CachyOS): `pkill -f _tmp_chain_e1_v2c_ext_20261202; pkill -f _tmp_chain_edge_cap_20261202;`
+  then kill the scan's process group: `kill -- -$(ps -o pgid= -p $(pgrep -f wrds_deep_history_episodic_scan.py | head -1))`
+  (or whichever step's python is running). **To resume:** the same launch commands as below. The E1 chain finishes the
+  in-progress seed on its start commit (`~/CAMARF_e1_runs/_inprogress`), skips finished steps (`_done_<step>`), and the
+  scan resumes its own checkpoints when the lineage seed is unchanged (`output/lineage/<stage>.started.json`). The
+  edge-cap chain resumes per (arm, k) on an unchanged code fingerprint. Commit 296fe1ac; Development.md 2026-12-02 (night).
+- **Rewrite question answered by measurement:** no C/C++/C#/Rust/Cython port. Tier 3 EG is ~4-10 ms/task; the time is
+  scheduling (pool chunksize 200 on ~200-task batches -> one worker) and a membership lookup redone per batch. Python fix
+  on branch `speed-tier23` (cf3799f6): identical results (synthetic 4/4; 5,000 real A7 pairs identical, 2.2x on 4
+  workers). DECISION FOR ROSS: merge so seeds 20261030+ use it (~6 h/seed instead of ~12; a kill+relaunch picks it up).
+- Pending check: kill the running seed during discovery and relaunch -- the log must show the same-seed resume.
+
 ## 2026-12-02 (later): EVERYTHING STOPPED at Ross's request ("Fully stop and save everything")
 - CachyOS idle: E1 seed-extension chain killed during seed 20261029's discovery (started 10:26; no seed output saved --
   ~/CAMARF_e1_runs/v2c_seed20261029 does not exist, so a relaunch redoes it; the chain's clear_outputs wipes the
