@@ -1,3 +1,21 @@
+## 2026-12-03 14:42: EVERYTHING STOPPED at Ross's request ("Fully stop and save scripts"); all scripts committed
+- CachyOS idle (verified: no chain / scan / edge-accounting / delay-check process). Seeds 20261029 and 20261030 DONE
+  (~/CAMARF_e1_runs/v2c_seed2026102{9}/, v2c_seed20261030/, commit 2367bf48); seed 20261031 stopped during discovery
+  (stamp `20261031 2367bf48`; worktree lineage `episodic_scan.started.json` present -> resumes). Capped-entry chain
+  stopped while still queued. STOPPED lines appended to both chain logs.
+- **To resume:** `setsid nohup nice -n 10 bash debug/_tmp_chain_e1_v2c_ext_20261202.sh < /dev/null &`, then
+  `setsid nohup bash debug/_tmp_chain_edge_cap_20261202.sh < /dev/null &` (waits for the first). Seeds left: 20261031
+  (resumes), 20261101, 20261102.
+- Ross's decisions 2026-12-03: drop Appendices A/B; sealed test (a) all-data selection, T = 3 (9dd2557c); trials.json
+  untracked; run the one-day-delayed check.
+- **One-day-delayed check DONE before the stop** (research/a8_delay_check.py, db9b77d4; verify 13/13; reproduction
+  15,552 rows vs a8_by_arm_gross_all, 0 differ; log logs/a8_delay_check_20261203.log; outputs
+  a8_delay_check_{cells,trades}.parquet). NOT YET REVIEWED, not yet in C-015/draft. First reading: the mixed arm's gain
+  does NOT collapse -- unique trades, per-trade gross change k1 -4.2 +- 4.8 (mean +69 -> +65), k2 -11.8 +- 10.1
+  (+285 -> +273); holdout median gross Sharpe k1 0.22/0.17/0.15/0.12 -> 0.19/0.16/0.09/0.11, k2 essentially unchanged;
+  k1 net medians fall to ~0 in splits 0.7/0.8. So non-synchronous closes explain little of it; the concentration in
+  a few pairs (k2 exchg:286, +1,074/trade) remains the open caveat. Next: adversarial review, then C-015 + draft.
+
 ## 2026-12-02 (late night): speed fix MERGED (abe04142) and running for all 5 seeds; C-015 reviewed; appendices C-F
 - Seed 20261029 restarted fresh at abe04142 (22:02) with the Tier 2/3 speed fix; capped-entry chain queued behind it.
 - Real-data resume check (/tmp/resume_check.sh on CachyOS, result in /tmp/resume_check.log): killed at the first Tier 1
