@@ -1,3 +1,16 @@
+## 2026-12-02 (late night): speed fix MERGED (abe04142) and running for all 5 seeds; C-015 reviewed; appendices C-F
+- Seed 20261029 restarted fresh at abe04142 (22:02) with the Tier 2/3 speed fix; capped-entry chain queued behind it.
+- Real-data resume check (/tmp/resume_check.sh on CachyOS, result in /tmp/resume_check.log): killed at the first Tier 1
+  checkpoint (5,000 pairs); relaunch logged `RESUME at abe041423`, skipped build/check_us_plants, and the scan's guard
+  logged "2 outputs/checkpoints from an unfinished run with the SAME seed -- resuming" (nothing moved to backup).
+- C-015 review QUALIFY, adopted: mixed 5 of 8 selected cells (not 6), reading basis-dependent, pair concentration
+  (reviewer's numbers). Draft s4.3 + limitations updated. Parameter registry gate 9/10 -> 10/10 (ceiling 291 -> 281).
+- Draft appendices written: C (parameter registry), D (reproducibility), E (P2 pre-registration), F (defects changelog,
+  linked from s2). DECISION FOR ROSS: drop planned A (SPAC) and B (Johansen) -- the draft no longer refers to either and
+  both would need re-derivation on current data (recommended: drop).
+- DECISIONS FOR ROSS still open: one-day-delayed execution check for C-015's mixed arm (~30 min, price lookups only;
+  recommended yes); claim sentence wording; sealed-test (a) all-data selection, T = 3; untrack trials.json.
+
 ## 2026-12-02 (night): SAVE-ANYTIME in place; E1 seeds RUNNING again (relaunched 21:35, seed 20261029 fresh at 296fe1ac)
 - **To stop at any time** (CachyOS): `pkill -f _tmp_chain_e1_v2c_ext_20261202; pkill -f _tmp_chain_edge_cap_20261202;`
   then kill the scan's process group: `kill -- -$(ps -o pgid= -p $(pgrep -f wrds_deep_history_episodic_scan.py | head -1))`
