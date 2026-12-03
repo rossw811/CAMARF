@@ -388,3 +388,30 @@ reuse old outputs. A run stopped part-way resumes only from work stamped with th
 **Data.** The WRDS-derived cache is licensed and not redistributed; the fetch scripts (`data_wrds.py`) and the cache's
 file listing with fingerprints (`output/lineage/`) let a WRDS subscriber rebuild and verify it. The sealed 2026+ rows are
 held apart (`seal.py`) and no result reads them.
+
+## Appendix C. Parameter registry
+
+Every numeric constant in the configuration and the research modules is listed in `docs/PARAMETER_REGISTRY.csv` with
+its value, a category, the reason, the evidence, and whether it was set after seeing a result it affects. A test
+(`debug/_verify_parameter_registry.py`) fails if a constant in the code is missing from the registry or has drifted
+from it, and the number of constants with no recorded reason may only fall. On 2026-12-02 the registry held 396
+constants: 33 definitions, 42 conventions, 6 forced by the data, 5 calibrated, 5 pre-registered, 24 engineering
+(cannot change a result) and **281 with no recorded reason**. Three were set after seeing a result they affect and 11
+are marked unknown.
+
+The parameters that shape the screen are among those without a recorded reason, and we report that rather than
+supply reasons after the fact:
+
+| Parameter | Value | Registry status |
+|---|---|---|
+| Discovery window | 2,520 trading days | no recorded reason; one robustness arm shifts the window grid by a quarter, half and three quarters of a step |
+| Window step | 252 trading days | no recorded reason |
+| Correlation prefilter | 0.40 | no recorded reason; lowered from 0.60 after 0.60 removed every equity (outcome-informed); 0.40 not swept |
+| Rolling dollar-volume gate | $25M | no recorded reason; a missing-volume arm treats unpriced volume as zero |
+| Engle-Granger maximum lag | 10 (AIC) | no recorded reason |
+| False discovery rate | 5% (Benjamini-Hochberg) | convention; a change to 1% on a wrong rationale was reverted (marked outcome-informed) |
+| Costs | $0.005 per share + 5 bps per side | commission from the broker's fixed tier; slippage has no recorded reason |
+
+The trading rules tested in Section 4 are not taken from this table: their grid, splits, criterion and costs were fixed
+in the pre-registration and its amendments before each pass. The entry threshold in the production configuration
+(z = 3.0) was chosen on outcome data and is used only in the edge accounting of Section 5, which reports it as such.
