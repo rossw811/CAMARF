@@ -334,3 +334,42 @@ break it, and the assistant re-derived the reviewer's findings before a claim wa
 computation was not reproduced it is marked as such (Section 3.3). The author directed the research questions and
 approved every methodological decision; the arithmetic was checked by AI agents, not by hand. Several reviews changed
 the claims (Sections 3.2-3.4, 5, 6); the review record is in the repository.
+
+## Appendix D. Reproducibility
+
+Every number in this paper comes from a script in the repository, run on one machine (CachyOS, Linux, Python 3.12.14;
+exact package versions in `docs/repro/cachyos_venv_freeze_2026-12-02.txt`; numpy 2.4.6, pandas 3.0.3, statsmodels
+0.14.6, scipy 1.17.1, pyarrow 24.0.0) from the WRDS cache described in Section 2. Each claim has an entry in
+`docs/CLAIMS_REGISTRY.md` with its data, code commit, outputs, check script, review record and status; the table maps
+the paper's sections to those entries. Scripts run from the repository root (`python research/<script>.py`); each has a
+synthetic check in `debug/_verify_*.py` that runs the method on data with a known answer.
+
+| Section | Claim | Command (CachyOS) | Code | Main output (`output/research/`) |
+|---|---|---|---|---|
+| 3.1 screen, pools | A7 chain | `wrds_deep_history_episodic_scan.py --d18 exclude`, then `episodic_pairs_adapter.py`, `build_comparison_arm_pairs.py`, `purity_pit_eligibility.py`, `clean_pool_identity_pairs.py` | fb8929e3 | `wrds_deep_history_episodic_scan_tier{1,2,3}_*.parquet`, `purity_pairs_pit_k{1,2}_clean.parquet` |
+| 3.2 placebo | C-012 | `bash debug/_tmp_chain_e1_v2c_20261112.sh` (seeds 20261024-28); extension `bash debug/_tmp_chain_e1_v2c_ext_20261202.sh` (seeds 20261029-20261102) | 27dd8651c, 1fcb50e34, 8ac069709; extension abe04142 | `~/CAMARF_e1_runs/v2c_seed<seed>/_e1_score_*.parquet` |
+| 3.3 matched null | C-013 | `eg_null_correlation_matched_n14.py` | b91ac129 | `eg_null_correlation_matched_n14_1D_v2{,_summary}.parquet` |
+| 3.4 share classes | C-011, C-014 | `p2_placebo_power.py --null-draws 199 --tests fixed_adf fixed_adf_schwert`; `p2_share_class_real.py`; `p2_screen.py` | 0abce740; 3db46911 | `p2_placebo_null_distribution.parquet`, `p2_real_{pairyears,summary}.parquet`, `p2_screen_{windows,pairs}.parquet` |
+| 4 pre-registered test | C-006 (Amendment 8) | `strategy_search.py run`, then `eval` | b9e45ecc | `strategy_search/summary{,_hlbc}.parquet` |
+| 4.3 by arm, gross | C-015 | `a8_by_arm_gross.py` (stops unless it reproduces the Amendment 8 summary) | 3b4d4e8a | `a8_by_arm_gross_{selected,all}.parquet` |
+| 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap` | fb8929e3 (53e2e459, df678e1b); cap arm [commit, run pending] | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet` |
+| 5 like for like | C-010 | `fullsample_gated_arm.py` | on the A7 outputs (fb8929e3) | `fullsample_gated_arm_{pairs,summary}.parquet` |
+| 3.3 test size | C-008 | `eg_null_calibration_montecarlo.py --tf 1h 1M 15m --n-pairs 400`; `--tf 1D --n-pairs 400` | 2ec0c521 (1D: 7ae0f551) | `eg_null_calibration_montecarlo.parquet` |
+
+**Seeds.** Placebo seeds 20261024-20261028 and the extension 20261029-20261102 were declared before they ran
+(DECISIONS_2026-12-01 #8). The P2 null uses 199 declared draws. The strategy search's splits and embargo are in its
+pre-registration (`docs/PREREGISTRATION_STRATEGY_SEARCH_2026-09-27.md` and amendments).
+
+**Code changes between runs that are pooled.** The ten placebo seeds ran on four code states. Every change between them
+was proven not to alter a selection: the vectorized correlation prefilter recomputes any cell within 1e-9 of its
+threshold on the CPU (C-012), and the 2026-12-02 Tier 2/3 scheduling change (shared membership cache, derived pool
+chunk size) gives identical rows on synthetic data and on 5,000 real candidate pairs
+(`debug/_verify_rolling_eg_pool_speed.py`, `debug/_realcheck_rolling_eg_speed_20261202.py`).
+
+**Lineage.** Each pipeline stage records a seed -- a hash of its code, inputs, parameters and upstream seeds -- in
+`output/lineage/` (`lineage.py`, `research/pipeline_stages.py`); a stage whose seed changed is stale and refuses to
+reuse old outputs. A run stopped part-way resumes only from work stamped with the seed it would compute now.
+
+**Data.** The WRDS-derived cache is licensed and not redistributed; the fetch scripts (`data_wrds.py`) and the cache's
+file listing with fingerprints (`output/lineage/`) let a WRDS subscriber rebuild and verify it. The sealed 2026+ rows are
+held apart (`seal.py`) and no result reads them.
