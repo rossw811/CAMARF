@@ -510,9 +510,13 @@ The C-entries below are claims re-derived one by one on current data.
   cells (gross median -0.48..+0.02; 13-54% of configurations positive) and in every cell after costs; **international**
   (k1) gain before costs (gross median +0.04..+0.16, 54-79% positive) and lose after (net -0.08..-0.24); **mixed
   (US-international)** gain before and after costs in every cell (net median +0.07..+0.35, 56-91% positive); k2
-  international is near zero. Dev-selected configurations (capital-sim Sharpe, net), mixed positive in 6 of 8 cells,
-  international 5 of 8, US-US 1 of 8. Reading allowed: the arms whose real discovery rate exceeds the placebo (C-012:
-  international, mixed) trade better than the arm that does not (US-US); costs remove the international gross gain.
+  international is near zero. Dev-selected configurations (capital-sim Sharpe, net): mixed positive in **5** of 8 cells
+  (corrected 2026-12-02 from "6", review; log lines 238-245: k1 +0.082 -0.113 -0.205 +0.076, k2 +0.205 +0.032 -0.107
+  +0.067), international 5 of 8, US-US 1 of 8; on this basis international beats mixed in 6 of 8 cells and stays
+  positive after costs in 3 of 4 k1 cells. Reading allowed (narrowed after review): on the all-configuration
+  equal-notional basis, the arms whose real discovery rate exceeds the placebo (C-012: international, mixed) trade
+  better than the arm that does not (US-US), and costs remove the international gross gain; on the dev-selected basis
+  the arm ordering and the cost statement do not hold. Only "US-US loses" holds on both bases.
 - **FIRST caveat -- non-synchronous closes:** a mixed pair compares a US close with a home-market close taken hours
   earlier; stale-price differences mean-revert mechanically, which can produce both excess cointegration and paper P&L
   that is not executable at those closes. Not yet separated from a real effect (a one-day-delayed execution check would
@@ -521,9 +525,27 @@ The C-entries below are claims re-derived one by one on current data.
   "share positive" is not a count of independent results; mixed trade counts are small (median per configuration k1
   116-218, k2 13-36); a capital-sim replay of one arm's trades is not that arm's share of the joint book; no DSR or PBO
   is computed for any arm. Intraday (6 pairs, 8 trades per configuration) negative throughout.
+- **Review findings added 2026-12-02 (adversarial review QUALIFY):** (a) the mixed gain is concentrated in a few pairs
+  -- reviewer's per-pair repricing (every 3rd configuration, T_end approximated; NOT re-derived by us): k1 split 0.5,
+  top 5 of 58 mixed pairs ~ +$19.6k vs a +$10.7k mean total (the rest lose); k2 has 7 mixed pairs, 3 of them
+  (KMX/GVKEY222379, OMC/GVKEY015782, TT/GVKEY220426) ~ +$11.3k of +$10.1k; the same pairs lead k1 and k2, so the cells
+  and nested splits are not independent and "share positive" in k2 is ~3 pairs seen 216 times. (b) "US" means a CRSP
+  identifier, not a US company: US legs of mixed pairs include foreign firms' US listings (BCS, DEO, MUFG, MT, CNI, BN)
+  and ETFs (EFA, IWM); arm = count of GVKEY legs (clean_pool_identity_pairs.discovery_arm), deterministic, no
+  lookahead. (c) home-market close times vary within the mixed arm (k1 GVKEY legs: EUR 15, SEK 6, CHF 5, GBP 4, AUD 2,
+  JPY 1, unknown 25 incl. the top pair), so the non-synchronous-close size is unknown for many pairs. (d) C-012's mixed
+  false share is open to the same artifact, so C-012 and C-015 are not independent evidence for the mixed arm. Code
+  checks found nothing: gross = net + both-side costs exactly (pnl_dollar.py:309-313), seal/splits/embargo the same
+  ss.* functions as C-006, reproduction gate 1e-9 in 8 cells.
+- **Decisive check proposed (needs Ross):** re-price the existing holdout trades with entry and exit one trading day
+  later (no re-backtest; price lookups, ~30 min single process), mixed vs US-US / international as controls, split by
+  the GVKEY leg's home market; the artifact predicts the mixed gross gain collapses and the loss grows with the
+  close-time gap.
 - **Reproduce (CachyOS):** `python research/a8_by_arm_gross.py` (code 3b4d4e8a; stops unless the selected
   configurations' capital-sim net Sharpes reproduce summary.parquet in all 8 cells -- they did) ->
   output/research/a8_by_arm_gross_{selected,all}.parquet; log logs/a8_by_arm_gross_20261202.log.
-- **Status: REGISTERED (pending independent review).** Not citable as evidence of an edge in any arm.
+- **Status: REPLICATED with qualifications** (independent adversarial review 2026-12-02: QUALIFY; the count error and
+  the basis dependence re-derived from the log; the pair-concentration figures are the reviewer's, approximate). Not
+  citable as evidence of an edge in any arm.
 - **Market-structure reading:** fails if the mixed arm's gain is the non-synchronous-close artifact (likely candidate)
   or if international legs' costs are understated (thin Compustat Global names, borrow, FX).

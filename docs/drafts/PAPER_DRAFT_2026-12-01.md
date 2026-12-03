@@ -226,6 +226,20 @@ verdict: 0 of 8 cells pass, and every deflated Sharpe ratio is at most 0.07 with
 [C-006]. This sensitivity ran on an earlier version of the code and pools (759 and 64 pairs, before the last three
 defect fixes) and has not been repeated on the current ones.
 
+**By discovery arm and before costs (descriptive, chosen after the result was known) [C-015].** Splitting the same
+holdout trades by arm, the US-US pairs -- the arm the placebo cannot tell from chance (Section 3.2) -- lose before
+costs in 7 of 8 pool-by-split cells (median Sharpe over the 216 configurations -0.48 to +0.02) and in every cell after
+costs. Over all configurations, international pairs gain before costs (median +0.04 to +0.16) and lose after (-0.08 to
+-0.24), and mixed US-international pairs gain after costs in every cell (median +0.07 to +0.35). On the configurations
+the development rule selects, the picture changes: mixed pairs are positive in 5 of 8 cells, international in 5 and
+US-US in 1, and international pairs beat mixed ones in 6 of 8 and stay positive after costs in 3 of 4 k1 cells. Only
+the US-US loss holds on both bases. The mixed gain is carried by a few pairs (in k2 three of seven pairs carry all of
+it, and the same pairs lead k1), so the cells are not independent. Its most likely explanation is mechanical: a mixed
+pair sets a US close against a home-market close taken hours earlier, and stale-price gaps mean-revert in a way no
+trader could capture at those prices. The same artifact could inflate the mixed arm's discovery rate in Section 3.2,
+so the two results are not independent evidence. A check that delays every entry and exit by one trading day [pending]
+would separate the two readings. None of this is evidence of an edge in any arm.
+
 ## 5. Edge accounting
 
 Earlier versions of this project reported profitable pairs. The earliest, on a different data source (yfinance, mostly
@@ -305,8 +319,9 @@ them, and the last fix left a holding limit that biases against an edge (Section
 only period no pass has seen, but about one year of daily data cannot tell a Sharpe ratio near zero from a modest
 positive one; it can refute a large edge, not confirm a null.
 
-**Costs.** Every reported Sharpe is after $0.005 per share plus 5 bps per side; we do not report gross-of-cost results,
-so "no edge" and "an edge smaller than these costs" are not separated. Borrow costs, short-sale constraints and the
+**Costs.** Every headline Sharpe is after $0.005 per share plus 5 bps per side; the only gross-of-cost results are the
+post hoc by-arm split (Section 4.3), so for the registered test "no edge" and "an edge smaller than these costs" are not
+separated. Borrow costs, short-sale constraints and the
 non-synchronous closes of international legs are not modelled.
 
 **Placebo realism.** Both nulls preserve correlation and market-wide volatility states, but neither reproduces all of
@@ -318,8 +333,8 @@ control's margin smaller than the placebo suggests (it survives a harsher parame
 
 **What the strategy test covers.** One production configuration underlies the edge accounting; it is not one of the
 registered grid's and is dominated by immediate stop-outs. The registered grid's time stops were not re-sized after the
-half-life estimator was corrected. Trading results are not reported separately for US, international and mixed pairs,
-although Section 3.2 finds the US discoveries indistinguishable from the placebo and the others above it. A different
+half-life estimator was corrected. Trading results by US, international and mixed pairs are reported only post hoc
+(Section 4.3), and "US" there means a CRSP-listed security, which includes foreign companies' US listings. A different
 trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs selected this way
 carry an edge that the registered rules can harvest.
 
