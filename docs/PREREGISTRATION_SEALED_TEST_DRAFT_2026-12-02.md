@@ -1,4 +1,4 @@
-# Sealed confirmatory test -- pre-registration DRAFT (2026-12-02; needs Ross's sign-off before it is final)
+# Sealed confirmatory test -- pre-registration (drafted 2026-12-02; both open choices decided by Ross 2026-12-03: (a), T = 3)
 
 Decision list 2026-12-01 #7 (Ross: "go with the recommendation"): one page, committed before the paper is sent, so the
 paper can cite the commit. Nothing in the sealed period has been read: daily rows from 2026-01-01 and intraday rows from
@@ -9,9 +9,9 @@ trades exiting on/after the seal (`strategy_search.seal_trades`).
 The pre-registered strategy search as it stands after Amendment 8 (C-006), primary arm, both pools (k1, k2), unchanged:
 same grid, costs ($0.005/share + 5 bps per side), dollar P&L, $100k fixed capital-sim, Amendment 8 code (b9e45ecc) or a
 later commit that changes no rule (stated with the result).
-- **Configuration (one per pool), DECISION FOR ROSS:** (a) the configuration the registered development rule selects
-  on ALL development data (fold scoring over entries to 2025-12-31) -- one selection, a new but mechanical use of the
-  registered rule; or (b) the four split-selected configurations of A8, reported separately (four looks). Recommended: (a).
+- **Configuration (one per pool), DECIDED (Ross 2026-12-03): (a)** the configuration the registered development rule
+  selects on ALL development data (fold scoring over entries to 2025-12-31) -- one selection, a new but mechanical use
+  of the registered rule. Not chosen: (b) the four split-selected configurations of A8, reported separately (four looks).
 - **Pairs:** the point-in-time pools as of the last development month-end (2025-12-31): pairs eligible by then; no pair
   added from sealed data; no re-discovery on sealed data.
 - **Metric:** capital-sim Sharpe of the sealed-period trades (entries on/after 2026-01-01), annualized as in C-006.
@@ -28,7 +28,7 @@ non-rejection will be reported as "no evidence of an edge of at least X", never 
 - **Look 1, descriptive only (not a test):** once WRDS data covering 2026-12-31 are available, not before 2027-03-01.
   Reported with its power statement; no pass/fail.
 - **Look 2, the confirmatory test:** once data cover 2028-12-31 (T = 3 years), not before 2029-03-01. The pass rule
-  above applies once, at this look only. DECISION FOR ROSS: T = 3 recommended (rejects SR >= 0.95 at an observed 0).
+  above applies once, at this look only. DECIDED (Ross 2026-12-03): T = 3 (rejects SR >= 0.95 at an observed 0).
 - No other look at sealed returns. Data checks (row counts, date coverage) that read no returns are allowed.
 
 ## Disclosed in advance
