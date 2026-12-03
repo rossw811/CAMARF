@@ -117,6 +117,11 @@ def _declare(lin: Lineage) -> Lineage:
                     "portfolio_math.py"],
               inputs=["strategy_search", "clean_pools"],
               outputs=[f"{_R}/a8_by_arm_gross_{n}.parquet" for n in ("selected", "all")])
+    lin.stage("a8_delay_check",    # descriptive, post hoc: C-015 one-day-delayed execution (Ross 2026-12-03)
+              code=["research/a8_delay_check.py", "research/strategy_search.py", "pnl_dollar.py", "portfolio_math.py",
+                    "market_calendar.py"],
+              inputs=["a8_by_arm_gross", "strategy_search", "clean_pools"],
+              outputs=[f"{_R}/a8_delay_check_{n}.parquet" for n in ("cells", "trades")])
     return lin
 
 
