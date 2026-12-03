@@ -81,6 +81,30 @@ def main():
         f2 = lineage.fingerprint(d)
         os.makedirs(os.path.join(d, "_backup_x")); w(os.path.join(d, "_backup_x", "old.parquet"), "0")
         check("backup_subdir_ignored", lineage.fingerprint(d) == f2)
+
+        # 7 (2026-12-02, Ross: "scripts can save at anytime"): a run killed before record() left only partial outputs
+        # and checkpoints. mark_started() at the start stamps the seed; resumable() is True only while the seed is
+        # unchanged (same code, inputs, params, upstream), so a relaunch may reuse that partial work and nothing else.
+        L2 = lineage.Lineage(root=root, manifest_dir=os.path.join(root, "lineage2"))
+        st = L2.stage("scan", code=["clean.py"], inputs=["raw.csv"], outputs=["scan.out"], params={"k": 1})
+        try:
+            before = st.resumable()
+            st.mark_started()
+            same = st.resumable()
+            time.sleep(0.01); w(os.path.join(root, "raw.csv"), "a,b\n9,9\n")
+            after_input = st.resumable()
+            st.mark_started()                                  # a fresh start on the new input re-stamps
+            restamped = st.resumable()
+            st_p = L2.stage("scan", code=["clean.py"], inputs=["raw.csv"], outputs=["scan.out"], params={"k": 2})
+            after_params = st_p.resumable()
+            st_p.mark_started(); w(os.path.join(root, "scan.out"), "x"); st_p.record()
+            started_gone = not os.path.exists(os.path.join(root, "lineage2", "scan.started.json"))
+            check("started_marks_resumable_until_seed_changes",
+                  (before, same, after_input, restamped, after_params, started_gone) == (False, True, False, True, False, True),
+                  f"never {before}, same seed {same}, input changed {after_input}, restamped {restamped}, "
+                  f"params changed {after_params}, record clears marker {started_gone}")
+        except AttributeError as e:
+            check("started_marks_resumable_until_seed_changes", False, f"missing: {e}")
     finally:
         shutil.rmtree(root, ignore_errors=True)
     print(); print(f"{len(PASS)}/{len(PASS) + len(FAIL)} checks passed")

@@ -200,5 +200,43 @@ except AttributeError as e:
     ok10, det10 = False, f"missing: {e}"
 check("10 capped-entry arm: cap = stop on a copy, global Config untouched, suffixed files", ok10, det10)
 
+# 11-12 (2026-12-02, Ross: "make it so the scripts can save at anytime"): the run phase writes each (arm, k) trade file
+# atomically, and --resume skips the cells whose file is already on disk. A kill mid-write must leave no file at the
+# target path (a half-written file would otherwise be trusted as finished by --resume).
+import tempfile  # noqa: E402
+import parquet_io  # noqa: E402
+with tempfile.TemporaryDirectory() as td:
+    tgt = os.path.join(td, "t.parquet")
+    try:
+        bad = pd.DataFrame({"x": [{1, 2}, "a"]})                 # a set in an object column: pyarrow refuses mid-write
+        raised = False
+        try:
+            parquet_io.write_parquet_atomic(bad, tgt)
+        except Exception:  # noqa: BLE001
+            raised = True
+        parquet_io.write_parquet_atomic(pd.DataFrame({"x": [1, 2]}), tgt + "2")
+        ok11 = (raised and not os.path.exists(tgt) and os.listdir(td) == ["t.parquet2"]
+                and parquet_io.read_parquet(tgt + "2")["x"].tolist() == [1, 2])
+        det11 = f"raised {raised}; dir {sorted(os.listdir(td))}"
+    except AttributeError as e:
+        ok11, det11 = False, f"missing: {e}"
+check("11 atomic write: a failed write leaves no target and no temp file; a good one is readable", ok11, det11)
+
+with tempfile.TemporaryDirectory() as td:
+    real_tp = ea.trades_path
+    ea.trades_path = lambda arm, k, suffix="": os.path.join(td, f"tr_{arm}_k{k}{suffix}.parquet")
+    try:
+        pd.DataFrame({"x": [1]}).to_parquet(ea.trades_path("wh", 1, ea.CAP_SUFFIX))
+        all4 = [("wh", 1), ("wh", 2), ("pit", 1), ("pit", 2)]
+        ok12 = (ea.pending_cells(cap=True, resume=False) == all4
+                and ea.pending_cells(cap=True, resume=True) == all4[1:]
+                and ea.pending_cells(cap=False, resume=True) == all4)          # the default arm's files are separate
+        det12 = f"resume -> {ea.pending_cells(cap=True, resume=True)}"
+    except AttributeError as e:
+        ok12, det12 = False, f"missing: {e}"
+    finally:
+        ea.trades_path = real_tp
+check("12 --resume skips only the (arm, k) cells already written, per arm suffix", ok12, det12)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

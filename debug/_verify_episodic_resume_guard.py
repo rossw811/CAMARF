@@ -5,7 +5,9 @@ The 2026-09-27 lineage guard is the fix, but it had no test. Checks (temp output
   1. stale lineage + existing output, no --fresh -> SystemExit (refuses to resume), nothing moved;
   2. stale + --fresh -> every existing output/checkpoint MOVED (not deleted) into a timestamped backup dir;
   3. up-to-date lineage -> returns, files left in place;
-  4. no existing outputs -> returns without consulting lineage.
+  4. no existing outputs -> returns without consulting lineage;
+  5. (2026-12-02) a killed first run whose started seed equals today's (stage.resumable()) -> resumes, with or
+     without --fresh, nothing moved.
 Run: python debug/_verify_episodic_resume_guard.py
 """
 import importlib
@@ -25,12 +27,15 @@ def check(name, cond, detail=""):
 
 
 class Stage:
-    def __init__(self, ok):
-        self.ok, self.calls = ok, 0
+    def __init__(self, ok, resumable=False):
+        self.ok, self.calls, self._res = ok, 0, resumable
 
     def status(self):
         self.calls += 1
-        return {"up_to_date": self.ok, "reason": "code changed: research/wrds_deep_history_episodic_scan.py"}
+        return {"up_to_date": self.ok, "reason": "never run"}
+
+    def resumable(self):
+        return self._res
 
 
 def load(argv):
@@ -79,6 +84,19 @@ def main():
         st = Stage(True)
         m._guard_stale_resume(st)
         check("up_to_date_resumes", os.path.exists(m._SCAN_OUTPUTS[0]) and st.calls == 1)
+        # 5 (2026-12-02): a killed first run ("never run": no manifest yet) with the same seed resumes, even with
+        # --fresh (the E1 chain always passes it); nothing is moved to a backup
+        for argv in (["x"], ["x", "--fresh"]):
+            sys.argv = argv
+            try:
+                m._guard_stale_resume(Stage(False, resumable=True)); ok5 = True
+            except SystemExit:
+                ok5 = False
+            finally:
+                sys.argv = old_argv
+            nbk = len([x for x in os.listdir(d) if x.startswith("_episodic_scan_backup_")])
+            check(f"same_seed_partial_resumes{'_fresh' if len(argv) > 1 else ''}",
+                  ok5 and os.path.exists(m._SCAN_OUTPUTS[0]) and nbk == 1, f"returned {ok5}, backups {nbk}")
         e = tempfile.mkdtemp(prefix="resume_guard_empty_")
         try:
             setup(m, e, with_files=False)

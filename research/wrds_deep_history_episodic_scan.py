@@ -1198,6 +1198,12 @@ def _guard_stale_resume(stage):
     if st["up_to_date"]:
         log.info("lineage: existing outputs are up to date with inputs and code -- resuming is safe")
         return
+    # 2026-12-02 (Ross: scripts must be safe to stop at any time): a run stopped before record() has no manifest
+    # ("never run"), so its checkpoints were always discarded. If it started on the seed recomputed now (same code,
+    # inputs, params), its partial outputs/checkpoints are this run's own work: resume them, with or without --fresh.
+    if stage.resumable():
+        log.info(f"lineage: {len(existing)} outputs/checkpoints from an unfinished run with the SAME seed -- resuming")
+        return
     if "--fresh" not in sys.argv:
         raise SystemExit(f"lineage: {len(existing)} existing outputs/checkpoints are STALE ({st['reason'][:300]}) -- "
                          f"refusing to resume. Re-run with --fresh to move them to a backup and start clean.")
@@ -1213,6 +1219,7 @@ def main():
     t0 = time.time()
     _stage = _scan_lineage()
     _guard_stale_resume(_stage)
+    _stage.mark_started()   # stamps the seed of this run's partial work; record() at the end clears it
     log.info("=== wrds_deep_history_episodic_scan.py: does WRDS's much deeper daily history "
               "reveal cointegrated pairs yfinance's own 1D scan (0 confirmed) lacked the "
               "depth/quality to detect? ===")

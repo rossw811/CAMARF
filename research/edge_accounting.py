@@ -256,12 +256,24 @@ def _pool_for(arm, k):
     return parquet_io.read_parquet(wh_pool_path(k) if arm == "wh" else Config.DATA.PIT_POOL_PATHS[f"k{k}"])
 
 
-def phase_run(cap: bool = False):
+def pending_cells(cap: bool = False, resume: bool = False):
+    """(arm, k) cells the run phase still has to compute. With resume, a cell whose trade file is on disk is done: files
+    are written atomically (parquet_io.write_parquet_atomic), so an existing file is a whole one. Whether the file came
+    from the same code is the caller's check (the chain resumes only on an unchanged code fingerprint)."""
+    suffix = CAP_SUFFIX if cap else ""
+    return [(arm, k) for arm, k in itertools.product(("wh", "pit"), (1, 2))
+            if not (resume and os.path.exists(trades_path(arm, k, suffix)))]
+
+
+def phase_run(cap: bool = False, resume: bool = False):
     import backtest as bt
     import pnl_dollar
     from strategy_search import seal_trades
     suffix = CAP_SUFFIX if cap else ""
-    for arm, k in itertools.product(("wh", "pit"), (1, 2)):
+    todo = pending_cells(cap, resume)
+    if resume:
+        print(f"resume: {4 - len(todo)} of 4 cells already on disk, computing {todo}", flush=True)
+    for arm, k in todo:
         bt.SPREAD_ROOT = os.path.relpath(WH_RESULTS, ROOT) if arm == "wh" else "output/results"
         eng = bt.BacktestEngine(cfg=run_cfg(cap), regime_cond=bt.RegimeConditioner(enabled=False),
                                 ml_cond=bt.MLConditioner(enabled=False), layer2_enabled=False, legacy_pnl=True)
@@ -278,7 +290,7 @@ def phase_run(cap: bool = False):
         T["status_noholes"] = d0["pnl_dollar_status"].to_numpy()
         T["pnl_dollar_net"] = d0["pnl_dollar_net"].to_numpy()          # identical to d1 wherever d1 is ok
         T["notional_dollar_entry"] = d0["notional_dollar_entry"].to_numpy()
-        T.to_parquet(trades_path(arm, k, suffix), index=False)
+        parquet_io.write_parquet_atomic(T, trades_path(arm, k, suffix), index=False)
         print(f"{arm}{suffix} k{k}: {len(T)} trades; status (holes checked) {T['status_holes'].value_counts().to_dict()}",
               flush=True)
     bt.SPREAD_ROOT = "output/results"
@@ -356,10 +368,14 @@ def main():
     ap.add_argument("--workers", type=int, default=Config.RUNTIME.N_WORKERS)
     ap.add_argument("--entry-cap", action="store_true",
                     help="capped-entry comparison arm (run/eval only): ENTRY_ZSCORE_MAX = STOP_ZSCORE; files *_cap")
+    ap.add_argument("--resume", action="store_true",
+                    help="run phase: skip (arm, k) cells whose trade file is already on disk (same code only)")
     a = ap.parse_args()
     if a.entry_cap and a.phase not in ("run", "eval"):
         raise SystemExit("--entry-cap applies to the run and eval phases only (pools and spreads are shared)")
-    {"pools": phase_pools, "spreads": lambda: phase_spreads(a.workers), "run": lambda: phase_run(a.entry_cap),
+    if a.resume and a.phase != "run":
+        raise SystemExit("--resume applies to the run phase only")
+    {"pools": phase_pools, "spreads": lambda: phase_spreads(a.workers), "run": lambda: phase_run(a.entry_cap, a.resume),
      "eval": lambda: phase_eval(a.entry_cap)}[a.phase]()
 
 

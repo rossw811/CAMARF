@@ -140,6 +140,32 @@ class Stage:
     def up_to_date(self) -> bool:
         return self.status()["up_to_date"]
 
+    def _started_path(self) -> str:
+        return os.path.join(self.lin.manifest_dir, f"{self.name}.started.json")
+
+    def _seed_now(self) -> str:
+        self.lin._clear_if_top()
+        return _sha(json.dumps(self.parts(), sort_keys=True).encode())
+
+    def mark_started(self) -> None:
+        """Call when a run starts computing (2026-12-02, Ross: scripts must be safe to stop at any time). Stamps the
+        seed the partial outputs/checkpoints of this run are made from; record() removes the stamp."""
+        os.makedirs(self.lin.manifest_dir, exist_ok=True)
+        p = self._started_path()
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            json.dump({"stage": self.name, "seed": self._seed_now(), "git_commit": _git_commit(self.lin.root),
+                       "started_at": time.strftime("%Y-%m-%d %H:%M:%S")}, f, indent=1, sort_keys=True)
+        os.replace(p + ".tmp", p)
+
+    def resumable(self) -> bool:
+        """True when the last started (unfinished) run had the seed recomputed now -- same code, inputs, params and
+        upstream seeds -- so its partial outputs and checkpoints may be resumed. Anything else: False (start clean)."""
+        p = self._started_path()
+        if not os.path.exists(p):
+            return False
+        with open(p, encoding="utf-8") as f:
+            return json.load(f).get("seed") == self._seed_now()
+
     def record(self) -> dict:
         """Call after a successful run: writes the manifest (previous one moved to history/)."""
         self.lin._fp_cache.clear(); self.lin._seed_cache.clear()  # outputs were just written -- fingerprint afresh
@@ -156,6 +182,8 @@ class Stage:
         with open(p + ".tmp", "w", encoding="utf-8") as f:
             json.dump(m, f, indent=1, sort_keys=True)
         os.replace(p + ".tmp", p)
+        if os.path.exists(self._started_path()):
+            os.remove(self._started_path())          # the run finished: its outputs are now covered by the manifest
         return m
 
 

@@ -305,6 +305,10 @@ def _guard_stale_resume(tf_label, suffix=""):
         st = stage(f"intraday_scan_{tf_label}").status()
     if st["up_to_date"]:
         return
+    # 2026-12-02: an unfinished default-config run on the same seed resumes (lineage.Stage.resumable); see the WRDS scan
+    if not suffix and stage(f"intraday_scan_{tf_label}").resumable():
+        log.info(f"lineage: {len(existing)} intraday {tf_label} files from an unfinished run with the SAME seed -- resuming")
+        return
     if "--fresh" not in sys.argv:
         raise SystemExit(f"lineage: {len(existing)} intraday {tf_label} outputs/checkpoints are STALE "
                          f"({st['reason'][:200]}) -- re-run with --fresh to back them up and start clean")
@@ -336,6 +340,10 @@ def main():
     _suffix = _config_suffix(args.window_config, args.tier3_threshold)
     for tf_label in tfs:
         _guard_stale_resume(tf_label, _suffix)
+    if _suffix == "":   # R1.9: only the default config has a lineage stage
+        from research.pipeline_stages import stage
+        for tf_label in tfs:
+            stage(f"intraday_scan_{tf_label}").mark_started()
     t0 = time.time()
     for tf_label in tfs:
         run_scan(tf_label, args.window_config, workers=args.workers, tier3_threshold=args.tier3_threshold)

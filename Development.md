@@ -31942,3 +31942,30 @@ Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01
 - **Stopped** (Ross: "Fully stop and save everything"): E1 extension chain killed in seed 20261029's discovery (nothing
   saved for that seed), queued capped-entry chain killed before starting; CachyOS idle (44 GB free). Two Surface-side
   watcher shells had already been reaped by Claude Code for low Surface memory. Resume commands in HANDOFF.
+
+### Session 2026-12-02 (night): stop-anytime resume (Ross: "make it so the scripts can save at anytime")
+- **Finding:** the discovery scan's checkpoints never survived a kill of a FIRST run. lineage.py writes a stage's
+  manifest only in record() at the end, so a killed run reads "never run" and `_guard_stale_resume` moved its Tier 1/2
+  outputs and Tier 3 checkpoints to a backup (with --fresh, which the E1 chain always passes) or refused to start
+  (without). Seed 20261029's stop lost ~5.5 h this way (checked on CachyOS: lineage status "never run"). The E1 chain
+  also wiped each seed's folder at start, and edge_accounting `run` recomputed all four (arm, k) cells and wrote them
+  non-atomically.
+- **Fix (root cause):** `lineage.Stage.mark_started()` stamps the seed (hash of code, inputs, params, upstream seeds) when a
+  run starts; `resumable()` is True only while that seed is unchanged; record() clears the stamp. Both scan guards
+  (WRDS and intraday, default config) resume a same-seed unfinished run, with or without --fresh; anything else is
+  backed up as before. `parquet_io.write_parquet_atomic` (temp + os.replace). edge_accounting: atomic trade files,
+  `pending_cells`, `run --resume`. E1 chain: `$RUNS/_inprogress` = "<seed> <commit>"; a relaunch finishes the seed on the
+  commit it started on (worktree checked out there), `_done_<step>` markers skip finished steps, a seed counts complete
+  only once research/ is moved in (last step). Edge-cap chain resumes only on an unchanged .py fingerprint.
+  No computation changed: every selection/statistic path is untouched.
+- **Verified:** reproduce-first, all failing on the old code and passing on the new: _verify_lineage 10/11 -> 11/11,
+  _verify_episodic_resume_guard 6/8 -> 8/8, _verify_edge_accounting 10/12 -> 12/12, new debug/_verify_chain_resume_e1.sh
+  (real chain, throwaway repo, stub python killed at a step, main moved between launches) old chain 1/4 -> new 4/4.
+  _verify_intraday_config_isolation 9/9. _verify_parquet_io 10/11 is a pre-existing failure (five Nov-13 debug/_tmp_
+  scripts call pd.read_parquet), unrelated.
+- **Seed 20261029's partial work is not reused:** it predates the stamp and main's scan file changed since (one dead
+  line). A hand-written stamp would be an unverifiable override, so the seed restarts clean. Real-data check planned:
+  kill the relaunched seed during discovery and relaunch; the log must show the same-seed resume.
+- **Rewrite in C/C++/C#/Rust/Cython/Numba (Ross, same message):** not started. Plan: profile first (statsmodels EG/ADF per
+  pair dominates discovery); port only a measured hot spot, only if faster AND decisions identical in a verify test,
+  as a comparison arm; after the 2026-12-11 send, since the seeds must run on code equal to seeds 1-5's in decisions.

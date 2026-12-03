@@ -27,3 +27,18 @@ def read_parquet(path, *args, **kwargs) -> pd.DataFrame:
         if isinstance(p, str) and "://" not in p:
             return pd.read_parquet(os.path.abspath(p), *args, filesystem=_LOCAL, **kwargs)
     return pd.read_parquet(path, *args, **kwargs)
+
+
+def write_parquet_atomic(df: pd.DataFrame, path, **kwargs) -> None:
+    """df.to_parquet(path) that never leaves a half-written file at `path` (2026-12-02, Ross: scripts must be safe to
+    stop at any time). Writes `path.tmp<pid>`, then os.replace -- atomic on one file system -- so a reader, or a resume
+    that skips finished outputs, sees either the old file or the whole new one. A failed write removes its temp file."""
+    path = os.fspath(path)
+    tmp = f"{path}.tmp{os.getpid()}"
+    try:
+        df.to_parquet(tmp, **kwargs)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
