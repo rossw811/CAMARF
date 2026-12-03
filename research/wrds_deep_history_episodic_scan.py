@@ -66,6 +66,7 @@ Usage:
 import gc
 import glob
 import logging
+import math
 import os
 import sys
 import time
@@ -711,7 +712,7 @@ def _build_symbol_array_cache(log_price_df, symbols):
 
 def build_rolling_eg_tasks(pairs, log_price_df, max_lag, window=EPISODIC_WINDOW_BARS, step=EPISODIC_STEP_BARS,
                            adv_by_symbol=None, adv_threshold=None, array_cache=None,
-                           membership_df=None, permno_by_symbol=None, offset=0):
+                           membership_df=None, permno_by_symbol=None, offset=0, member_cache=None):
     """Builds the flat both-directions EG task list for every (pair, window)
     combination, in the exact tuple shape _eg_worker already expects -- lets
     Tier 2/3 reuse the SAME ProcessPoolExecutor pattern Tier 1's full-sample
@@ -760,7 +761,11 @@ def build_rolling_eg_tasks(pairs, log_price_df, max_lag, window=EPISODIC_WINDOW_
     n_gated = 0
     n_causally_gated = 0
     n_membership_gated = 0
-    _member_cache: dict = {}
+    # member_cache (2026-12-02): run_rolling_eg_pool passes ONE dict for all its batches. Measured on real A7 Tier 3
+    # pairs (debug/_profile_tier3_20261202.py): a per-call cache recomputed sp500_members_asof in every 500-pair batch,
+    # 74% of the parent's task building (~90 of ~125 min per Tier 3 run). The lookup is a pure function of
+    # (membership_df, date), so sharing it changes no result (debug/_verify_rolling_eg_pool_speed.py).
+    _member_cache: dict = member_cache if member_cache is not None else {}
     for p in pairs:
         sym_a, sym_b = p["symbol_a"], p["symbol_b"]
         permno_a = permno_by_symbol.get(sym_a) if permno_by_symbol else None
@@ -942,6 +947,7 @@ def run_rolling_eg_pool(pairs, log_price_df, max_lag, window=EPISODIC_WINDOW_BAR
     # ProcessPoolExecutor-plus-unthrottled-BLAS trap analysis.py's own EG pools were already fixed
     # for earlier this session (measured there: load avg 45->12-18, a stage going from "never
     # finishing" to 46 minutes). This script's pools never got that fix. Reused, not duplicated.
+    member_cache = {}   # one membership cache for every batch (see build_rolling_eg_tasks)
     with ProcessPoolExecutor(max_workers=workers, initializer=_limit_worker_blas_threads) as pool:
         for batch_num, i in enumerate(range(start_pair_idx, len(pairs), pair_batch_size)):
             batch_pairs = pairs[i:i + pair_batch_size]
@@ -949,6 +955,7 @@ def run_rolling_eg_pool(pairs, log_price_df, max_lag, window=EPISODIC_WINDOW_BAR
                 batch_pairs, log_price_df, max_lag, window, step,
                 adv_by_symbol=adv_by_symbol, adv_threshold=adv_threshold, array_cache=array_cache,
                 membership_df=membership_df, permno_by_symbol=permno_by_symbol, offset=offset,
+                member_cache=member_cache,
             )
             n_done_now = i + len(batch_pairs)
             if not tasks:
@@ -957,7 +964,10 @@ def run_rolling_eg_pool(pairs, log_price_df, max_lag, window=EPISODIC_WINDOW_BAR
                     part_idx += 1
                     pending_new_rows = []
                 continue
-            results = pool.map(_eg_worker, tasks, chunksize=200)
+            # chunksize derived from the batch (2026-12-02): a fixed 200 on ~200-task batches (500 pairs x ~0.41 tasks)
+            # sent a whole batch to ONE worker -- measured on real tasks, 4 workers: 1.93 s at 200 vs 0.53 s spread,
+            # identical results. pool.map keeps task order, so results are unchanged.
+            results = pool.map(_eg_worker, tasks, chunksize=max(1, math.ceil(len(tasks) / workers)))
             for meta, r in zip(task_meta, results):
                 row = _window_row(meta, r)
                 if row is None:
