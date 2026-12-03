@@ -31969,3 +31969,21 @@ Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01
 - **Rewrite in C/C++/C#/Rust/Cython/Numba (Ross, same message):** not started. Plan: profile first (statsmodels EG/ADF per
   pair dominates discovery); port only a measured hot spot, only if faster AND decisions identical in a verify test,
   as a comparison arm; after the 2026-12-11 send, since the seeds must run on code equal to seeds 1-5's in decisions.
+- **Speed (Ross: "rewrite in C/C++/C#/Rust if faster, or conda"; later "or cython"): measured, no port.** A finished
+  seed's discovery (575 min): Tier 1 EG 70, Tier 2 63, Tier 3 prefilter 78, Tier 3 EG 354. debug/_profile_tier3_20261202.py
+  on 3,000 real A7 Tier 3 pairs: EG ~4-10 ms/task; parent task building 0.83 ms/pair (~125 min per seed), 74% of it
+  sp500_members_asof recomputed per 500-pair batch; pool.map(chunksize=200) on ~200-task batches sent a batch to one
+  worker (4-worker test on real tasks: 1.93 s vs 0.53 s, identical results). The logs agree: (354 - 125) min / 3.75M
+  tasks = 3.7 ms/task, i.e. EG ran nearly serially. Fix (cf3799f6, merged abe04142 on Ross's go): one membership cache
+  across batches, chunksize = ceil(tasks / workers). _verify_rolling_eg_pool_speed 2/4 -> 4/4 (identical rows); 7 scan
+  test files pass; real check, 5,000 A7 pairs, 4 workers: identical 918 rows, 19.5 s -> 8.9 s. A C/Rust/Cython EG would
+  touch the ~4 ms part only; revisit only if a post-fix profile shows EG dominating.
+- **Applied to all five extension seeds** (Ross: "Go for it"): seed 20261029 was ~15 min into Tier 1, so its stamp was
+  removed deliberately and it restarted fresh on the new code (logged in the chain log) rather than finishing on 296fe1ac.
+  Decisions are identical to seeds 1-5's code by the tests above.
+- **Resume check, first attempt invalid (my script's race):** it waited for "a started stamp and a Tier 1 checkpoint" and
+  matched the KILLED run's leftovers before the relaunched chain had cleared them, so it killed and relaunched within
+  10 s. Harmless (the chain log shows one clean fresh start at abe04142, 22:02:12), but no evidence. Redone by
+  /tmp/resume_check.sh on CachyOS, counting only files newer than the fresh start; result in /tmp/resume_check.log.
+  Side effect to expect: the queued edge-cap chain exits when the E1 chain is killed ("exited WITHOUT completing"); the
+  check script re-queues it.
