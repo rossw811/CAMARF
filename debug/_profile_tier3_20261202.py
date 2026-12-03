@@ -108,6 +108,25 @@ print(f"  parent build {est_build:6.0f} min (serial, workers idle meanwhile)")
 print(f"  pickling     {est_pickle:6.0f} min (parent)")
 print(f"  EG           {est_eg:6.0f} CPU-min -> {est_eg / W:6.0f} min on {W} workers")
 print(f"  sum (no overlap, as the code runs) ~{est_build + est_pickle + est_eg / W:.0f} min vs 354 min measured")
+# 4. the pool's chunking: run_rolling_eg_pool maps each 500-pair batch (~0.41 tasks/pair -> ~200 tasks) with
+#    chunksize=200, so a batch may go to ONE worker. Same tasks, 4 workers: chunksize 200 vs ceil(n / 4); results must
+#    be identical (pool.map keeps task order either way).
+if "--pool" in sys.argv or os.environ.get("PROFILE_POOL"):
+    import math
+    from concurrent.futures import ProcessPoolExecutor
+    batch = tasks[:200]
+    out = {}
+    with ProcessPoolExecutor(max_workers=4, initializer=sc._limit_worker_blas_threads) as pool:
+        list(pool.map(_eg_worker, batch[:8], chunksize=2))           # warm the workers up
+        for cs in (200, math.ceil(len(batch) / 4)):
+            t4 = time.perf_counter()
+            out[cs] = list(pool.map(_eg_worker, batch, chunksize=cs))
+            print(f"4 pool, {len(batch)} tasks, chunksize {cs:3d}: {time.perf_counter() - t4:6.2f} s", flush=True)
+    a, b = out.values()
+    same = all(x["pvalue"] == y["pvalue"] and (x["hedge_ratio"] == y["hedge_ratio"] or
+                                                 (np.isnan(x["hedge_ratio"]) and np.isnan(y["hedge_ratio"])))
+               for x, y in zip(a, b))
+    print(f"  identical p-values and hedge ratios: {same}", flush=True)
 s = io.StringIO()
 pstats.Stats(pr, stream=s).sort_stats("cumulative").print_stats(18)
 print("\nparent build, cProfile by cumulative time:\n" + "\n".join(s.getvalue().splitlines()[:45]))
