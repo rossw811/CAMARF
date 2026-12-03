@@ -31987,3 +31987,10 @@ Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01
   /tmp/resume_check.sh on CachyOS, counting only files newer than the fresh start; result in /tmp/resume_check.log.
   Side effect to expect: the queued edge-cap chain exits when the E1 chain is killed ("exited WITHOUT completing"); the
   check script re-queues it.
+- **Real-data resume check PASSED (2026-12-02 22:25-22:35, /tmp/resume_check.log on CachyOS):** seed 20261029 (fresh at
+  abe04142) killed at its first Tier 1 checkpoint (5,000 pairs; started seed 3f8af7af...); relaunch: chain `RESUME at
+  abe041423`, skipped build and check_us_plants; scan guard "2 outputs/checkpoints from an unfinished run with the SAME
+  seed -- resuming"; "Resuming 'tier1_fullsample' from checkpoint: 10000 results already computed, 5000/1135404 pairs
+  already done"; nothing moved to backup. Edge-cap chain stayed queued (its 300 s poll missed the 10 s gap).
+- **C-015 review (QUALIFY) adopted;** appendices C-F drafted; parameter registry 23 constants registered, 14 backlog rows
+  reclassified with recorded reasons, ceiling 291 -> 281, gate 10/10.
