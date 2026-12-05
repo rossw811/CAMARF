@@ -1,3 +1,21 @@
+## 2026-12-05 11:27: EVERYTHING STOPPED at Ross's request ("Stop and save all scripts"); all scripts committed
+- CachyOS idle (verified). Seeds DONE: 20261029, 20261030, 20261031, 20261101 (~/CAMARF_e1_runs/v2c_seed*/research).
+  Seed 20261102 (the last) stopped during discovery (stamp `20261102 a7ac51da`; worktree `episodic_scan.started.json`
+  present -> resumes). Capped-entry chain stopped while still queued. STOPPED lines appended to both chain logs.
+- **To resume:** `setsid nohup nice -n 10 bash debug/_tmp_chain_e1_v2c_ext_20261202.sh < /dev/null &`, then
+  `setsid nohup bash debug/_tmp_chain_edge_cap_20261202.sh < /dev/null &` (waits for the first).
+- **Delay check reviewed (adversarial, QUALIFY) and fixed:** home-market holiday rows (carried-forward local close, no
+  volume) were taken as the "next close" for 253 of 9,034 k1 mixed foreign-leg prices -- re-derived, fixed in 79c8d37c
+  (successors = days with volume > 0; verify 16/16, 7a/7b fail on the old code). Rerun log
+  logs/a8_delay_check_20261204.log (reproduction 0 of 15,552 differ); old outputs kept as *_v1_holidayrows.parquet.
+  Corrected: per-trade gross change k1 mixed -4.19 (iid SE 4.84; pair-clustered 6.80 on v1), k2 -12.58; k1 holdout
+  mixed net medians 0.151/0.105/0.036/0.036 -> 0.097/0.052/-0.019/-0.020, k2 ~unchanged (0.397 -> 0.402 ...).
+  Re-derived from the review (on v1 outputs): mixed minus US-US change k1 +1.56 +- 7.43 (pair-clustered), k2 -17.5 +-
+  12.0 (7 pairs); excl. top 5 pairs k1 mixed -25/trade, excl. top 3 k2 -97/trade (matched trades). Carrying legs are
+  European (Euronext/London/Swiss, ~4.5 h before the US close). Reading to adopt: not mainly a non-synchronous-close
+  artifact (up to ~1/4 not ruled out); gain is a 3-5 pair result; per-trade numbers are whole-period, not holdout.
+  NEXT: write into C-015 + draft s4.3 (not done yet); recompute pair-clustered SEs on the corrected trades file.
+
 ## 2026-12-03 14:42: EVERYTHING STOPPED at Ross's request ("Fully stop and save scripts"); all scripts committed
 - CachyOS idle (verified: no chain / scan / edge-accounting / delay-check process). Seeds 20261029 and 20261030 DONE
   (~/CAMARF_e1_runs/v2c_seed2026102{9}/, v2c_seed20261030/, commit 2367bf48); seed 20261031 stopped during discovery
