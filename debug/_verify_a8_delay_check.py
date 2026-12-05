@@ -137,5 +137,21 @@ m1, s1 = mean_se(h1["pnl_dollar_gross"].dropna())
 check("6 synchronous mean-reverting pair: delayed gross still positive", m0 > 5 * s0 and m1 > 3 * s1,
       f"(same-day {m0:.1f}+-{s0:.1f}, delayed {m1:.1f}+-{s1:.1f})")
 
+# 7. review 2026-12-04: Compustat Global files keep a row on home-market holidays (local close carried forward, no
+#    volume, close_usd still moving with FX). Such a row is not a close anyone could trade at, so it is never the
+#    "next close": with `traded` given, the successor is the next day with volume.
+d7 = pd.bdate_range("2018-12-21", periods=5)                    # 21 Fri, 24 Mon, 25 hol, 26 hol, 27 Thu
+F7 = frame(d7, [396.1, 387.0, 387.0, 387.0, 385.5])
+traded7 = lambda s: d7[[0, 1, 4]]
+r = pnl_dollar._at_or_before(delayed_loader(lambda s: F7, k=1, sealed_from="2030-01-01", traded=traded7)("A"), d7[1])
+check("7a holiday rows skipped: next close after 24 Dec is 27 Dec", r is not None and r["close"] == 385.5,
+      f"(got {None if r is None else r['close']})")
+r = pnl_dollar._at_or_before(delayed_loader(lambda s: F7, k=1, sealed_from="2030-01-01", traded=traded7)("A"), d7[2])
+check("7b lookup dated on a holiday -> first traded close after it", r is not None and r["close"] == 385.5,
+      f"(got {None if r is None else r['close']})")
+r = pnl_dollar._at_or_before(delayed_loader(lambda s: F7, k=1, sealed_from="2030-01-01")("A"), d7[1])
+check("7c without `traded` the old behaviour (holiday row used) is reproduced", r["close"] == 387.0,
+      f"(got {r['close']})")
+
 print(f"\n{sum(RES)}/{len(RES)} passed")
 sys.exit(0 if all(RES) else 1)

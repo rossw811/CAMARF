@@ -47,11 +47,15 @@ TRADE_KEY = ["symbol_a", "symbol_b", "entry_time", "exit_time", "side"]
 
 
 def delayed_loader(base: Callable[[str], Optional[pd.DataFrame]], k: int = 1,
-                   sealed_from=Config.DATA.SEALED_FROM) -> Callable[[str], Optional[pd.DataFrame]]:
-    """Wrap a pnl_dollar price loader so that the row at each valid date d carries the values of the leg's k-th valid
-    close after d. With pnl_dollar's at-or-before lookup, a trade dated t is then priced at the leg's first valid close
-    strictly after t, on the leg's own market. Rows on/after the seal are dropped before shifting (no sealed value can
-    enter); a successor more than data._MAX_FILL_BARS business days away is NaN (an outage is never a fill)."""
+                   sealed_from=Config.DATA.SEALED_FROM,
+                   traded: Callable[[str], Optional[pd.DatetimeIndex]] = None) -> Callable[[str], Optional[pd.DataFrame]]:
+    """Wrap a pnl_dollar price loader so that the row at each valid date d carries the values of the leg's k-th
+    tradable close strictly after d. With pnl_dollar's at-or-before lookup, a trade dated t is then priced at the leg's
+    first tradable close strictly after t, on the leg's own market. Rows on/after the seal are dropped first (no sealed
+    value can enter); a successor more than data._MAX_FILL_BARS business days away is NaN (an outage is never a fill).
+    `traded(symbol)` -> the days the leg actually traded (None = every valid row). Review 2026-12-04: Compustat Global
+    files keep a row on home-market holidays (local close carried forward, no volume, close_usd moving with FX), which
+    the valid-row rule alone took as the "next close" for 2.8% of k1 mixed foreign-leg prices (253 of 9,034)."""
     from data import _MAX_FILL_BARS
     seal = pd.Timestamp(sealed_from)
     memo = {}
@@ -68,19 +72,47 @@ def delayed_loader(base: Callable[[str], Optional[pd.DataFrame]], k: int = 1,
             if k == 0:
                 out = G.copy()
             else:
-                out = G.shift(-k)
-                nxt = pd.Series(G.index, index=G.index).shift(-k)
-                far = nxt.isna().to_numpy().copy()
-                ok = ~far
-                if ok.any():
-                    gap = np.busday_count(G.index[ok].values.astype("datetime64[D]"),
-                                          pd.DatetimeIndex(nxt[ok]).values.astype("datetime64[D]"))
-                    far[np.flatnonzero(ok)[gap > _MAX_FILL_BARS]] = True
+                days = traded(symbol) if traded is not None else None
+                S = G if days is None else G[G.index.isin(days)]          # possible successors
+                j = S.index.searchsorted(G.index, side="right") + (k - 1)  # k-th successor strictly after each row
+                far = j >= len(S)
+                jj = np.where(far, 0, j)
+                out = pd.DataFrame(S.to_numpy()[jj] if len(S) else np.full(G.shape, np.nan),
+                                   index=G.index, columns=G.columns).astype(float)
+                if len(S):
+                    gap = np.busday_count(G.index.values.astype("datetime64[D]"),
+                                          S.index.values[jj].astype("datetime64[D]"))
+                    far = far | (gap > _MAX_FILL_BARS)
                 out.loc[far, :] = np.nan
             out.attrs = dict(F.attrs)
         memo[symbol] = out
         return out
     return load
+
+
+def traded_days(symbol: str) -> Optional[pd.DatetimeIndex]:
+    """Days with volume > 0 in the file pnl_dollar.load_daily_prices reads for `symbol` (same source order: WRDS, then
+    the yfinance daily cache). None when that file has no volume column (no filter)."""
+    import parquet_io
+    import pnl_dollar
+    for path in (os.path.join(pnl_dollar._WRDS_DIR, f"{symbol}_1D.parquet"),
+                 os.path.join(pnl_dollar._YF_DIR, f"{symbol}_1day.parquet")):
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            continue
+        try:
+            d = parquet_io.read_parquet(path)
+        except Exception:
+            continue
+        if "close" not in d.columns:
+            continue
+        if "volume" not in d.columns:
+            return None
+        v = d["volume"]
+        idx = pd.to_datetime(v.index)
+        idx = idx.tz_localize(None).normalize() if idx.tz is not None else idx.normalize()
+        vol = pd.to_numeric(v, errors="coerce").to_numpy(float)
+        return pd.DatetimeIndex(idx[np.isfinite(vol) & (vol > 0)]).unique()
+    return None
 
 
 def _gvkey_market(a, b) -> str:
@@ -101,7 +133,7 @@ def main():
 
     ref = parquet_io.read_parquet(REF_ALL)
     grid = [c["id"] for c in ss.build_grid()]
-    late = delayed_loader(pnl_dollar.load_daily_prices, k=1)
+    late = delayed_loader(pnl_dollar.load_daily_prices, k=1, traded=traded_days)
     rows, trade_rows, repro = [], [], []
     for pname, ppath in ss.POOLS.items():
         d = os.path.join(ss._OUT, pname)
