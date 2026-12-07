@@ -308,6 +308,19 @@ The C-entries below are claims re-derived one by one on current data.
   registered grid's entry cap, strategy_search.py:76; 78-81% stop-outs), S and P made a losing book look worse". Not
   citable: "no edge to account for", "none of the errors hid or created an edge" -- X created the Amendment 4 k2 edge
   (C-006 above) and is not estimable in this factorial.
+  **CAPPED-ENTRY ARM (run 2026-12-07; review pending):** `edge_accounting.py run --entry-cap` / `eval --entry-cap`
+  (ENTRY_ZSCORE_MAX = STOP_ZSCORE 3.5, config.py:783; code 296fe1ac, run at bbf0e4dc; logs/edge_cap_eval_20261202.log;
+  outputs edge_accounting_{k,shapley_k,capsim_k,trades_*_k}{1,2}_cap.parquet). Every capped entry |z| in [3.0, 3.5]
+  (max 3.500 k1, 3.498 k2). Stop exits 0.797 -> 0.379 (k1), 0.761 -> 0.328 (k2); median hold 1 -> 34 / 41 bars.
+  Same-era cells (old,P-only,S-only,all corrected): k1 -1.99 / -0.64 / -1.50 / **+0.06**; k2 -0.46 / -0.33 / -0.62 /
+  -0.09. Shapley P 1.46 [0.82, 2.07] k1, 0.32 [-0.19, 0.80] k2; S 0.59 [0.26, 0.90], 0.04 [-0.27, 0.33]; X 0.
+  Capital-sim pit same era: k1 -0.04 (667 of 2,299 taken), k2 -0.09 (192 of 228).
+  **The falsification line below is met for the capped arm: k1's all-corrected cell is +0.06 > 0.** Stationary block
+  bootstrap with the module's own functions (span_table, joint_bootstrap_sharpes, Politis-White block; /tmp/cap_cell_ci.py
+  on CachyOS, not committed): k1 +0.057, 95% [-0.51, +0.61] (block 31; [-0.53, +0.59] at the headline block 16); k2
+  -0.095 [-0.57, +0.30]. Zero within noise. Citable for the
+  capped arm: "with entries capped at the stop, the corrected book is about zero (+0.06 / -0.09), not profitable; the
+  ordering of the errors' effects is unchanged". Not citable for it: "every cell <= 0".
 - **Falsification:** any cell with a same-era Sharpe > 0, or a Shapley interval for P that includes 0, on the same
   pools, configuration and spans.
 - **CURRENT numbers (re-run on the A8 code, post BUG-D123 rolling half-life; 2026-12-01; REPLICATED -- independent

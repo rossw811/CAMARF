@@ -295,6 +295,18 @@ one (the fourfold figure in Section 4.2 is for the grid's trades), and the confi
 to the previous run comes from winners cut short by that stop, not from the corrected estimate itself. And a failed
 half-life estimate now blocks entry, removing about one trade in seven, mostly at extreme deviations.
 
+**Capped-entry arm.** Because the stop-outs set the sign of every cell, we re-ran the same factorial with entries capped
+at the stop level, as in the registered grid (entry between 3.0 and the 3.5 stop; every capped entry is inside it)
+[C-009]. The cap removes most of the artefact: stop exits fall from 80% to 38% of trades in k1 (76% to 33% in k2), and the
+median hold rises from one bar to 34 (41). In the common era the all-corrected cell is +0.06 in k1 (95% block-bootstrap
+interval -0.51 to 0.61) and -0.09 in k2 (-0.57 to 0.30), against -1.99 and -0.46 with all three errors in place, and
+every other cell loses. One cell above zero means the "every cell loses" reading above does not carry over to the
+capped rule. The P&L basis again moves results
+the most (Shapley value 1.46 [0.82, 2.07] in k1; 0.32 [-0.19, 0.80] in k2) and selection less (0.59 [0.26, 0.90];
+0.04 [-0.27, 0.33]). A capital-constrained replay of the corrected point-in-time book gives -0.04 (k1; 667 of 2,299
+trades taken) and -0.09 (k2; 192 of 228). With the stop-out artefact removed, correcting the errors brings the book to
+about zero, not to a profit, and the ordering of the errors' effects is unchanged.
+
 ## 6. Claims that did not survive
 
 Earlier drafts of this work made claims that later checks did not support. We list them because a reader who saw the
@@ -380,7 +392,7 @@ synthetic check in `debug/_verify_*.py` that runs the method on data with a know
 | 4 pre-registered test | C-006 (Amendment 8) | `strategy_search.py run`, then `eval` | b9e45ecc | `strategy_search/summary{,_hlbc}.parquet` |
 | 4.3 by arm, gross | C-015 | `a8_by_arm_gross.py` (stops unless it reproduces the Amendment 8 summary) | 3b4d4e8a | `a8_by_arm_gross_{selected,all}.parquet` |
 | 4.3 one-day delay | C-015 | `a8_delay_check.py` (stops unless it reproduces `a8_by_arm_gross_all`) | 79c8d37c | `a8_delay_check_{cells,trades}.parquet` |
-| 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap` | fb8929e3 (53e2e459, df678e1b); cap arm [commit, run pending] | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet` |
+| 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap` | fb8929e3 (53e2e459, df678e1b); cap arm code 296fe1ac, run 2026-12-07 at bbf0e4dc (`logs/edge_cap_eval_20261202.log`) | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet` |
 | 5 like for like | C-010 | `fullsample_gated_arm.py` | on the A7 outputs (fb8929e3) | `fullsample_gated_arm_{pairs,summary}.parquet` |
 | 3.3 test size | C-008 | `eg_null_calibration_montecarlo.py --tf 1h 1M 15m --n-pairs 400`; `--tf 1D --n-pairs 400` | 2ec0c521 (1D: 7ae0f551) | `eg_null_calibration_montecarlo.parquet` |
 
