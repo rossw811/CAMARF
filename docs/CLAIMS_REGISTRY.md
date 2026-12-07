@@ -519,8 +519,8 @@ The C-entries below are claims re-derived one by one on current data.
   the arm ordering and the cost statement do not hold. Only "US-US loses" holds on both bases.
 - **FIRST caveat -- non-synchronous closes:** a mixed pair compares a US close with a home-market close taken hours
   earlier; stale-price differences mean-revert mechanically, which can produce both excess cointegration and paper P&L
-  that is not executable at those closes. Not yet separated from a real effect (a one-day-delayed execution check would
-  test it; not run -- methodology decision for Ross). The C-012 placebo's treatment of non-synchronicity is unchecked.
+  that is not executable at those closes. Tested 2026-12-04 by the one-day-delayed check below: not the main source of
+  the gain. The C-012 placebo's treatment of non-synchronicity is still unchecked.
 - **Other caveats:** post hoc (seven-plus looks at the same holdout span); configurations are strongly dependent, so
   "share positive" is not a count of independent results; mixed trade counts are small (median per configuration k1
   116-218, k2 13-36); a capital-sim replay of one arm's trades is not that arm's share of the joint book; no DSR or PBO
@@ -537,15 +537,32 @@ The C-entries below are claims re-derived one by one on current data.
   false share is open to the same artifact, so C-012 and C-015 are not independent evidence for the mixed arm. Code
   checks found nothing: gross = net + both-side costs exactly (pnl_dollar.py:309-313), seal/splits/embargo the same
   ss.* functions as C-006, reproduction gate 1e-9 in 8 cells.
-- **Decisive check proposed (needs Ross):** re-price the existing holdout trades with entry and exit one trading day
-  later (no re-backtest; price lookups, ~30 min single process), mixed vs US-US / international as controls, split by
-  the GVKEY leg's home market; the artifact predicts the mixed gross gain collapses and the loss grows with the
-  close-time gap.
+- **One-day-delayed execution check (RUN 2026-12-03/04, Ross-approved; descriptive, post hoc):** the same trades, each
+  leg priced at its next traded close (same hedge, side, costs, seal, splits, embargo). research/a8_delay_check.py
+  (79c8d37c; verify 16/16; reproduction of a8_by_arm_gross_all 0 of 15,552 rows differ; log
+  logs/a8_delay_check_20261204.log). Independent adversarial review 2026-12-04: QUALIFY; its defect (home-market
+  holiday rows taken as the next close, 253 of 9,034 k1 mixed foreign-leg prices) re-derived and fixed, results
+  essentially unchanged. Result: the mixed gain does NOT collapse. Per-trade gross change, unique trades, whole
+  sealed-clean period (includes development data), pair-clustered SE: k1 mixed -4.19 +- 6.70 (54 pairs; mean +69.1
+  -> +64.9), US-US -5.73 +- 2.99; mixed minus US-US +1.54 +- 7.34. k2 mixed -12.58 (7 pairs; no reliable SE), mixed
+  minus US-US -18.3 +- 12.2. Holdout, 216 configurations, median equal-notional net Sharpe of k1 mixed
+  0.151/0.105/0.036/0.036 -> 0.097/0.052/-0.019/-0.020 (splits 0.5-0.8; gross falls by about as much as US-US except
+  split 0.7, 0.145 -> 0.080); k2 mixed essentially unchanged (0.397/0.307/0.160/0.490 -> 0.402/0.305/0.144/0.429).
+  The carrying foreign legs are European (exchange codes 286/194/151/256 identified by the reviewer from holiday
+  patterns as Euronext / London / Swiss / Stockholm; close ~4.5 h before the US), so the delay over-corrects the
+  staleness; with ~56-day median holds a one-day shift is a weak lever, hence the mixed-minus-US-US comparison.
+  Reading allowed: the mixed gain is not mainly a non-synchronous-close artifact; an artifact of up to about a
+  quarter of it is not ruled out; in k1 the holdout net gain is ~0 after the delay at splits 0.7-0.8. Unmatched
+  trades (51 k1 mixed, mean +449, mostly exiting late 2025) are excluded from both bases.
+- **Concentration (re-derived 2026-12-06 on matched trades):** without its top 5 pairs (KMX/GVKEY222379,
+  PARA/GVKEY024578, BN/GVKEY020067, PII/GVKEY100846, OMC/GVKEY015782) k1 mixed averages -25 $/trade (n 4,050); k2
+  without its top 3 (KMX, OMC, TT) -97 $/trade (n 402). "The mixed arm's gain" is a 3-5 pair result.
 - **Reproduce (CachyOS):** `python research/a8_by_arm_gross.py` (code 3b4d4e8a; stops unless the selected
   configurations' capital-sim net Sharpes reproduce summary.parquet in all 8 cells -- they did) ->
   output/research/a8_by_arm_gross_{selected,all}.parquet; log logs/a8_by_arm_gross_20261202.log.
 - **Status: REPLICATED with qualifications** (independent adversarial review 2026-12-02: QUALIFY; the count error and
-  the basis dependence re-derived from the log; the pair-concentration figures are the reviewer's, approximate). Not
-  citable as evidence of an edge in any arm.
-- **Market-structure reading:** fails if the mixed arm's gain is the non-synchronous-close artifact (likely candidate)
-  or if international legs' costs are understated (thin Compustat Global names, borrow, FX).
+  the basis dependence re-derived from the log; concentration and the delay check re-derived 2026-12-06; second review
+  2026-12-04 QUALIFY, adopted). Not citable as evidence of an edge in any arm.
+- **Market-structure reading:** the non-synchronous-close explanation is now unlikely to be the main source (delay
+  check); it still fails if the 3-5 carrying pairs are idiosyncratic (one company's story each) or if international
+  legs' costs are understated (thin Compustat Global names, borrow, FX).

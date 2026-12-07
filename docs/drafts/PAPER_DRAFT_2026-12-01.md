@@ -233,12 +233,17 @@ costs. Over all configurations, international pairs gain before costs (median +0
 -0.24), and mixed US-international pairs gain after costs in every cell (median +0.07 to +0.35). On the configurations
 the development rule selects, the picture changes: mixed pairs are positive in 5 of 8 cells, international in 5 and
 US-US in 1, and international pairs beat mixed ones in 6 of 8 and stay positive after costs in 3 of 4 k1 cells. Only
-the US-US loss holds on both bases. The mixed gain is carried by a few pairs (in k2 three of seven pairs carry all of
-it, and the same pairs lead k1), so the cells are not independent. Its most likely explanation is mechanical: a mixed
-pair sets a US close against a home-market close taken hours earlier, and stale-price gaps mean-revert in a way no
-trader could capture at those prices. The same artifact could inflate the mixed arm's discovery rate in Section 3.2,
-so the two results are not independent evidence. A check that delays every entry and exit by one trading day [pending]
-would separate the two readings. None of this is evidence of an edge in any arm.
+the US-US loss holds on both bases. The mixed gain is a result about a handful of pairs: without its top five pairs the
+k1 mixed arm loses $25 per trade, and k2 without its top three loses $97, and the same pairs lead both pools, so the
+cells are not independent. An obvious mechanical explanation is that a mixed pair sets a US close against a
+home-market close taken hours earlier, and stale-price gaps mean-revert in a way no trader could capture at those
+prices. We tested it by re-pricing every trade with each leg at its next traded close. The delay cost the mixed pairs
+about what it cost the synchronous US-US pairs (difference +$1.5 +- $7.3 per trade in k1, standard error clustered by
+pair, over the whole pre-seal period), so the artifact is not the main source of the gain, although one worth up to
+about a quarter of it is not ruled out [C-015]. On the holdouts, k1's mixed gain after costs falls to about zero at the
+two later splits under the delay; k2's is essentially unchanged. The pairs that carry the gain have European legs,
+which close about four and a half hours before New York. None of this is evidence of an edge in any arm: the split is
+post hoc, and a few pairs' P&L can reflect each company's own history rather than a property of mixed pairs.
 
 ## 5. Edge accounting
 
@@ -321,8 +326,8 @@ positive one; it can refute a large edge, not confirm a null.
 
 **Costs.** Every headline Sharpe is after $0.005 per share plus 5 bps per side; the only gross-of-cost results are the
 post hoc by-arm split (Section 4.3), so for the registered test "no edge" and "an edge smaller than these costs" are not
-separated. Borrow costs, short-sale constraints and the
-non-synchronous closes of international legs are not modelled.
+separated. Borrow costs and short-sale constraints are not modelled; the non-synchronous closes of international legs
+are tested only post hoc, by the one-day-delayed re-pricing of Section 4.3, and not in the registered test.
 
 **Placebo realism.** Both nulls preserve correlation and market-wide volatility states, but neither reproduces all of
 the real spreads' short-run structure: the end-to-end placebo carries about half of their negative lag-1
@@ -362,11 +367,12 @@ synthetic check in `debug/_verify_*.py` that runs the method on data with a know
 | Section | Claim | Command (CachyOS) | Code | Main output (`output/research/`) |
 |---|---|---|---|---|
 | 3.1 screen, pools | A7 chain | `wrds_deep_history_episodic_scan.py --d18 exclude`, then `episodic_pairs_adapter.py`, `build_comparison_arm_pairs.py`, `purity_pit_eligibility.py`, `clean_pool_identity_pairs.py` | fb8929e3 | `wrds_deep_history_episodic_scan_tier{1,2,3}_*.parquet`, `purity_pairs_pit_k{1,2}_clean.parquet` |
-| 3.2 placebo | C-012 | `bash debug/_tmp_chain_e1_v2c_20261112.sh` (seeds 20261024-28); extension `bash debug/_tmp_chain_e1_v2c_ext_20261202.sh` (seeds 20261029-20261102) | 27dd8651c, 1fcb50e34, 8ac069709; extension abe04142 | `~/CAMARF_e1_runs/v2c_seed<seed>/_e1_score_*.parquet` |
+| 3.2 placebo | C-012 | `bash debug/_tmp_chain_e1_v2c_20261112.sh` (seeds 20261024-28); extension `bash debug/_tmp_chain_e1_v2c_ext_20261202.sh` (seeds 20261029-20261102) | 27dd8651c, 1fcb50e34, 8ac069709; extension abe04142 (20261029), 2367bf48 (20261030-31), a7ac51da (20261101-02) -- no discovery code differs between the three (`git diff --stat abe04142 a7ac51da -- '*.py' '*.sh'`: only the delay-check files and one lineage registration) | `~/CAMARF_e1_runs/v2c_seed<seed>/_e1_score_*.parquet` |
 | 3.3 matched null | C-013 | `eg_null_correlation_matched_n14.py` | b91ac129 | `eg_null_correlation_matched_n14_1D_v2{,_summary}.parquet` |
 | 3.4 share classes | C-011, C-014 | `p2_placebo_power.py --null-draws 199 --tests fixed_adf fixed_adf_schwert`; `p2_share_class_real.py`; `p2_screen.py` | 0abce740; 3db46911 | `p2_placebo_null_distribution.parquet`, `p2_real_{pairyears,summary}.parquet`, `p2_screen_{windows,pairs}.parquet` |
 | 4 pre-registered test | C-006 (Amendment 8) | `strategy_search.py run`, then `eval` | b9e45ecc | `strategy_search/summary{,_hlbc}.parquet` |
 | 4.3 by arm, gross | C-015 | `a8_by_arm_gross.py` (stops unless it reproduces the Amendment 8 summary) | 3b4d4e8a | `a8_by_arm_gross_{selected,all}.parquet` |
+| 4.3 one-day delay | C-015 | `a8_delay_check.py` (stops unless it reproduces `a8_by_arm_gross_all`) | 79c8d37c | `a8_delay_check_{cells,trades}.parquet` |
 | 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap` | fb8929e3 (53e2e459, df678e1b); cap arm [commit, run pending] | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet` |
 | 5 like for like | C-010 | `fullsample_gated_arm.py` | on the A7 outputs (fb8929e3) | `fullsample_gated_arm_{pairs,summary}.parquet` |
 | 3.3 test size | C-008 | `eg_null_calibration_montecarlo.py --tf 1h 1M 15m --n-pairs 400`; `--tf 1D --n-pairs 400` | 2ec0c521 (1D: 7ae0f551) | `eg_null_calibration_montecarlo.parquet` |
