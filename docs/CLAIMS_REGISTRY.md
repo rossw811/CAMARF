@@ -416,6 +416,23 @@ The C-entries below are claims re-derived one by one on current data.
   economically motivated pairs without such a mechanical bound.
 
 ## C-012 — E1 end-to-end placebo: what the screen can and cannot find, and how much of what it finds is false (2026-12-01)
+- **UPDATE 2026-12-07 -- ten seeds pooled (supersedes the five-seed figures below; review pending):**
+  `research/placebo_e1_pool_seeds.py --batch 20261024-20261028 20261029-20261102` (78465c1e; check
+  debug/_verify_placebo_e1_pool_seeds.py 9/9; log logs/placebo_e1_pool_seeds_20261207.log on CachyOS; outputs
+  output/research/placebo_e1_pooled_{seeds,summary,recovery}.parquet). The first batch reproduces every five-seed figure
+  below exactly (false shares, US range 1.53-5.24e-4, 92/92, 135/136, 21/160, 2/160, 3/240). Ten seeds, 1,760 plants
+  (176 per seed), each scored on k1 and k2 separately:
+  - recovery (k1): HL5 190/190 found | tested, 190/320 of all (0.59); HL20 264/265, 264/320 (0.83); HL60 48/320 (0.15);
+    HL120 2/320; episodic 4/480 (5-year 3, 3-year 1, 2-year 0).
+  - false share (mean, between-seed t 95%, 9 df): international 0.446 [0.344, 0.549]; mixed 0.182 [0.071, 0.293];
+    US-gated 0.547 [0.360, 0.735]. Real tail rate vs the seeds' placebo rates at the cutoff: international and mixed
+    above all 10; US 4.96e-4 vs 0.68-5.24e-4, one seed (20261026, batch 1) at or above -> Monte Carlo p = 2/11 = 0.18.
+  - Reading: on average the placebo rejects less than the real US screen (interval below 1), but the real US rate is
+    inside the null's range; ~half the US discoveries estimated false. "Indistinguishable" is replaced by this wording.
+  - Batches (code states differ by the vectorized prefilter's CPU recheck and the 12-02 Tier 2/3 scheduling change, both
+    shown not to alter a selection, paper Appendix D "Code changes between runs that are pooled"): international 0.360 vs 0.532 (Welch p 0.049, Mann-Whitney 0.056; ~0.15 over three arms), mixed 0.115 vs 0.249
+    (0.21), US 0.601 vs 0.494 (0.55). Windows tested per seed overlap (international 0.80-0.97 M in both). Pooled as
+    seed noise; disclosed in s3.2.
 - **Claim (descriptive):** on a placebo universe built from the real data with no long-run ties (E1 v2c, 5 seeds), plus
   planted relationships, the production discovery pipeline (correlation prefilter, rolling 2,520-bar Engle-Granger,
   BH ~2e-5, liquidity and membership gates) (a) finds fast persistent relationships when they pass the prefilter
