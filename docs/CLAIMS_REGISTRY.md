@@ -308,19 +308,26 @@ The C-entries below are claims re-derived one by one on current data.
   registered grid's entry cap, strategy_search.py:76; 78-81% stop-outs), S and P made a losing book look worse". Not
   citable: "no edge to account for", "none of the errors hid or created an edge" -- X created the Amendment 4 k2 edge
   (C-006 above) and is not estimable in this factorial.
-  **CAPPED-ENTRY ARM (run 2026-12-07; review pending):** `edge_accounting.py run --entry-cap` / `eval --entry-cap`
+  **CAPPED-ENTRY ARM (run 2026-12-07; reviewed 2026-12-07 QUALIFY, adopted):** `edge_accounting.py run --entry-cap` / `eval --entry-cap`
   (ENTRY_ZSCORE_MAX = STOP_ZSCORE 3.5, config.py:783; code 296fe1ac, run at bbf0e4dc; logs/edge_cap_eval_20261202.log;
   outputs edge_accounting_{k,shapley_k,capsim_k,trades_*_k}{1,2}_cap.parquet). Every capped entry |z| in [3.0, 3.5]
   (max 3.500 k1, 3.498 k2). Stop exits 0.797 -> 0.379 (k1), 0.761 -> 0.328 (k2); median hold 1 -> 34 / 41 bars.
   Same-era cells (old,P-only,S-only,all corrected): k1 -1.99 / -0.64 / -1.50 / **+0.06**; k2 -0.46 / -0.33 / -0.62 /
   -0.09. Shapley P 1.46 [0.82, 2.07] k1, 0.32 [-0.19, 0.80] k2; S 0.59 [0.26, 0.90], 0.04 [-0.27, 0.33]; X 0.
   Capital-sim pit same era: k1 -0.04 (667 of 2,299 taken), k2 -0.09 (192 of 228).
-  **The falsification line below is met for the capped arm: k1's all-corrected cell is +0.06 > 0.** Stationary block
+  **The falsification line below is met for the capped arm on BOTH clauses: k1's all-corrected cell is +0.06 > 0, and
+  k2's P Shapley interval [-0.19, 0.80] includes 0.** Review 2026-12-07 (adversarial-reviewer) QUALIFY, adopted after
+  re-deriving (/tmp/rederive_cap.py on CachyOS): P-S joint bootstrap k1 [+0.20, +1.59] (ordering holds), k2
+  [-0.30, +0.82] (not established); +0.057 cell: 49 eod trades give +0.80 of +1.15 total return, without them +0.017,
+  without MGM/PRU +0.014, without top 3 pairs -0.067; P k1 2.42 -> 1.46 (~40% smaller); capital-sim pit k1 -0.08 (own
+  span) to -0.04 (same era), same dates, 2,300 vs 2,299 trades offered; the cap changes the trade set (pit k1 2,300 vs
+  7,100), so capped S is not the uncapped S. Cap applied in both arms, all cells; same pools/spreads; seal intact. Stationary block
   bootstrap with the module's own functions (span_table, joint_bootstrap_sharpes, Politis-White block; /tmp/cap_cell_ci.py
   on CachyOS, not committed): k1 +0.057, 95% [-0.51, +0.61] (block 31; [-0.53, +0.59] at the headline block 16); k2
   -0.095 [-0.57, +0.30]. Zero within noise. Citable for the
-  capped arm: "with entries capped at the stop, the corrected book is about zero (+0.06 / -0.09), not profitable; the
-  ordering of the errors' effects is unchanged". Not citable for it: "every cell <= 0".
+  capped arm: "with entries capped at the stop, the corrected book is about zero (+0.06 / -0.09), not profitable; in k1
+  the P&L basis still moves results most, by about 40% less; in k2 neither factor is distinguishable from zero". Not
+  citable for it: "every cell <= 0", "ordering unchanged" (k2), any sign change at +0.06.
 - **Falsification:** any cell with a same-era Sharpe > 0, or a Shapley interval for P that includes 0, on the same
   pools, configuration and spans.
 - **CURRENT numbers (re-run on the A8 code, post BUG-D123 rolling half-life; 2026-12-01; REPLICATED -- independent

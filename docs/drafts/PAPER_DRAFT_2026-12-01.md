@@ -307,11 +307,17 @@ at the stop level, as in the registered grid (entry between 3.0 and the 3.5 stop
 median hold rises from one bar to 34 (41). In the common era the all-corrected cell is +0.06 in k1 (95% block-bootstrap
 interval -0.51 to 0.61) and -0.09 in k2 (-0.57 to 0.30), against -1.99 and -0.46 with all three errors in place, and
 every other cell loses. One cell above zero means the "every cell loses" reading above does not carry over to the
-capped rule. The P&L basis again moves results
-the most (Shapley value 1.46 [0.82, 2.07] in k1; 0.32 [-0.19, 0.80] in k2) and selection less (0.59 [0.26, 0.90];
-0.04 [-0.27, 0.33]). A capital-constrained replay of the corrected point-in-time book gives -0.04 (k1; 667 of 2,299
-trades taken) and -0.09 (k2; 192 of 228). With the stop-out artefact removed, correcting the errors brings the book to
-about zero, not to a profit, and the ordering of the errors' effects is unchanged.
+capped rule, but that cell's sign is fragile: it depends on one pair and on 49 positions closed when their pair's data ended
+(31 of them on 2025-12-31, the last day before the seal); without either it is +0.02 or less, and without the three best pairs it is -0.07. In k1
+the P&L basis again moves results the most (Shapley value 1.46 [0.82, 2.07]; selection 0.59 [0.26, 0.90]; the interval
+for the difference, 0.20 to 1.59, excludes zero), though about 40% less than without the cap (2.42), so part of its
+uncapped effect came from the stop-out trades. In k2 neither factor's effect is distinguishable from zero under the
+cap (P 0.32 [-0.19, 0.80]; S 0.04 [-0.27, 0.33]). The cap also changes which trades exist (2,300 point-in-time k1
+trades against 7,100 uncapped), so the selection factor here compares the two selection rules under a different trading
+rule, not the same quantity as above. A capital-constrained replay of the corrected point-in-time book gives -0.08 to
+-0.04 in k1 (the two figures differ by one early trade offered, which changes 43 later entries) and -0.09 in k2 (192 of
+228 trades taken). With the stop-out artefact removed, correcting the errors brings the book to about zero, not to a
+profit.
 
 ## 6. Claims that did not survive
 

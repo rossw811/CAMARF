@@ -3,8 +3,12 @@
   `logs/latest/latest_run_e1_v2c_ext_20261202.log`; outputs `~/CAMARF_e1_runs/v2c_seed20261102`). All 10 seeds now exist.
 - Capped-entry (edge_accounting_cap) chain finished 00:44 (`logs/edge_cap_eval_20261202.log`; lineage recorded).
   First look: pit k1 2,300 trades / k2 229, all priced ok; capital-sim pit k2 Sharpe -0.09 (193 trades). Not yet reviewed.
-- **Do NOT relaunch the resume commands below** -- both chains are done. Next: pool the 10 placebo seeds (C-012),
-  write the capped-entry result into the draft and Appendix D, review both.
+- **Do NOT relaunch the resume commands below** -- both chains are done.
+- DONE same day: 10 seeds pooled by `research/placebo_e1_pool_seeds.py` (78465c1e; first batch reproduces the 5-seed
+  figures exactly); capped-entry result written into s5 / App. D. Both independently reviewed (QUALIFY), every finding
+  re-derived and adopted (4dada37b and the commit after it). Headline change: no US-vs-international split -- all
+  three arms reject above the placebo on average; ~half of US and international confirmations could be null. Capped
+  arm: corrected book ~0 (+0.06 fragile / -0.09); k2 factors not distinguishable from 0. Nothing running.
 
 ## 2026-12-05 11:27: EVERYTHING STOPPED at Ross's request ("Stop and save all scripts"); all scripts committed
 - CachyOS idle (verified). Seeds DONE: 20261029, 20261030, 20261031, 20261101 (~/CAMARF_e1_runs/v2c_seed*/research).
