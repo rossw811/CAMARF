@@ -12,9 +12,9 @@ both. Running a
 point-in-time rolling Engle-Granger screen with false-discovery control end to end on placebo universes built from the
 real data of about 42,000 US and international series, with 1,760 planted relationships of known speed and duration, we
 find that it recovers 59% of planted relationships with a 5-day half-life and 83% at 20 days, 15% at 60 days, and 4 of
-480 that hold for only two to five years. Among US pairs, an estimated 55% of its real discoveries are false (95%
-interval 36-74% across ten placebo seeds), and one of the ten seeds, built with no long-run ties at all, rejects as
-often as the real screen does. Trading the pairs the screen selects under a
+480 that hold for only two to five years. Across ten placebo seeds, an estimated 55% of the windows it confirms among
+US pairs (95% interval 36-74%) and 45% among international pairs could arise without any long-run tie -- an estimate
+that treats every real window as null; for pairs with one leg in each market the figure is 18%. Trading the pairs the screen selects under a
 pre-registered grid of 432 configurations with calendar holdouts, no configuration passes the registered criterion (0 of
 8 cells); the grid's holding limits were not re-sized after a half-life correction, and it was re-run several times as
 defects were fixed, so the result is specific to the registered rules. Of three errors found in earlier versions of the
@@ -46,8 +46,9 @@ Hjalmarsson's use of the same group; (iv) a pre-registered, point-in-time strate
 2017) over every configuration tried, in the spirit of Harvey, Liu and Zhu's (2016) multiple-testing critique; and (v) an
 accounting of how three errors in earlier versions of the pipeline moved its results.
 
-The screen sees only fast, persistent relationships; about half of its US discoveries are estimated false, and its US
-rejection rate is within the range of a placebo with no long-run ties; a yearly version of its test detects pairs whose tie is contractual; and under the registered trading
+The screen sees only fast, persistent relationships; it rejects more often on real data than on a placebo with no
+long-run ties, but about half of what it confirms among US and among international pairs could arise without one; a
+yearly version of its test detects pairs whose tie is contractual; and under the registered trading
 rules the pairs it selects show no robust edge. Section 2 describes the data,
 Section 3 the screen and its calibration, Section 4 the strategy test, Section 5 the edge accounting, Section 6 the
 claims that did not survive, and Section 7 the limitations.
@@ -94,9 +95,11 @@ co-movement and market-wide volatility states survive while any long-run tie bet
 universe we plant 176 relationships with known properties: 128 persistent mean-reverting spreads on a grid of half-lives
 (5, 20, 60, 120 days) and spread widths (0.05-0.20 in log terms), and 48 episodic ones that hold for 2, 3 or 5 years
 and are random walks otherwise. Ten independent seeds give 1,760 planted relationships, each scored separately on the
-two pool definitions. The seeds ran in two batches of five on slightly different code (Appendix D); the batches agree
-within seed noise (the largest difference, international false share 0.36 vs 0.53, has p = 0.05 before and about 0.15
-after adjusting for the three arms compared), so all ten are pooled.
+two pool definitions. The seeds ran in two batches of five on different code states (Appendix D). The batches show no
+significant difference after adjustment (the largest, international false share 0.36 vs 0.53, has p = 0.05 before and
+about 0.15 after adjusting for the three arms compared; five seeds a side give the comparison little power), and the
+code differences that can change a selection act on the pool stage, which does not enter the false share; recovery is
+similar in the two batches (half-life 5: 92 of 92 and 98 of 98 tested; 60 days: 21 and 27 of 160). All ten are pooled.
 
 The screen sees fast, persistent relationships and little else. Once a fast persistent pair passes the correlation
 prefilter it is found essentially every time (half-life 5 days: 190 of 190; 20 days: 264 of 265 in the k1 pool);
@@ -110,17 +113,20 @@ screen is meant to catch -- are almost never found: 4 of 480, three 5-year episo
 
 The same placebo measures how much of what the screen reports on real data could be false. Comparing the placebo's
 tail rate with the real screen's, the estimated false share of real windows passing the cutoff is 0.45 (95% interval
-0.34-0.55 across ten seeds) for international pairs and 0.18 (0.07-0.29) for pairs with one leg in each market; for both,
-the real tail rate exceeds that of every seed. For US pairs under the liquidity and index gates it is 0.55 (0.36-0.74),
-and one of the ten seeds reaches the real US tail rate (4.96e-4 against a seed range of 0.68-5.24e-4; Monte Carlo
-p = 2/11 = 0.18). Read together: on average the placebo rejects less often than the real US screen, so not every US
-discovery is false, but the real rate is within what a universe with no long-run ties produces, and about half of the
-US discoveries are estimated false. Two biases act in opposite directions and their net is unknown: the estimate treats every real
+0.34-0.55 across ten seeds) for international pairs, 0.18 (0.07-0.29) for pairs with one leg in each market, and 0.55
+(0.36-0.74) for US pairs under the liquidity and index gates. In all three arms the placebo rejects less often than the
+real screen on average (each interval lies below one; one-sample p < 0.001 in every arm). The US estimate is the highest
+but is not distinguishable from the international one (paired across seeds, p = 0.24). One of the ten US seeds reaches
+the real US tail rate (4.96e-4 against a seed range of 0.68-5.24e-4); no international or mixed seed does, but with ten
+seeds no arm can reach a Monte Carlo p below 1/11 = 0.09, so this rank difference does not separate the arms. The
+estimate counts windows, not pairs, and its interval covers seed-to-seed variation only, not the sampling noise of the
+real count (356 US windows at the cutoff). Two biases act in opposite directions and their net is unknown: the estimate treats every real
 window as null, which overstates the false share; the placebo carries less volatility clustering than real data and
 about half the real spreads' short-run negative autocorrelation, both of which raise rejection rates under the null, so
 the placebo's tail rate -- and with it the false share -- may be understated. Doubling the seeds from five to ten
-narrowed the US interval from 0.23-0.97 to 0.36-0.74 and moved the international estimate from 0.36 to 0.45; the
-result is a weak separation, not a demonstration that the US discoveries are all false or all true.
+narrowed the US interval from 0.23-0.97 to 0.36-0.74 and moved the international estimate from 0.36 to 0.45: the
+five-seed reading that the US discoveries could not be told from the placebo does not hold with ten, and nor does a
+contrast between US and international pairs.
 
 ### 3.3 A correlation-matched null for the test itself
 
@@ -141,7 +147,7 @@ so this says nothing about the far tail where the screen's actual cutoff lies.
 ### 3.4 A positive control: share classes
 
 A screen that finds almost nothing raises the objection that the test is broken. For the screen itself the answer is the
-placebo: it finds 92 of 92 planted 5-day relationships that reach the test. The share-class control asks a narrower
+placebo: it finds 190 of 190 planted 5-day relationships that reach the test. The share-class control asks a narrower
 question -- whether the underlying stationarity test, in a simpler yearly form, detects pairs whose cash-flow claims are
 identical by contract. It
 does not validate the screen as run: the screen excludes same-company pairs and tests ten-year windows at a far stricter
@@ -233,7 +239,7 @@ verdict: 0 of 8 cells pass, and every deflated Sharpe ratio is at most 0.07 with
 defect fixes) and has not been repeated on the current ones.
 
 **By discovery arm and before costs (descriptive, chosen after the result was known) [C-015].** Splitting the same
-holdout trades by arm, the US-US pairs -- the arm whose real rejection rate the placebo matches (Section 3.2) -- lose before
+holdout trades by arm, the US-US pairs -- the arm with the highest estimated false share (Section 3.2) -- lose before
 costs in 7 of 8 pool-by-split cells (median Sharpe over the 216 configurations -0.48 to +0.02) and in every cell after
 costs. Over all configurations, international pairs gain before costs (median +0.04 to +0.16) and lose after (-0.08 to
 -0.24), and mixed US-international pairs gain after costs in every cell (median +0.07 to +0.35). On the configurations
@@ -320,9 +326,10 @@ earlier versions should know which statements are withdrawn and why.
 - **In 70% of pairs one leg leads.** A vector error-correction reading that one leg does the adjusting in 70% of pairs
   depended on which symbol was listed first; rebuilt on the point-in-time pool with the gap rule applied, it gives 284
   versus 229 of 759 pairs, not a stable majority. Withdrawn.
-- **Selection carries signal for US pairs but not international ones.** The end-to-end placebo (Section 3.2) shows the
-  reverse: the US real tail rate is within the placebo seeds' range (one of ten seeds reaches it); international and
-  mixed ones exceed every seed.
+- **Selection carries signal for US pairs but not international ones.** The end-to-end placebo (Section 3.2) shows no
+  such split: in every arm the real screen rejects more often than the placebo on average, and the US arm's estimated
+  false share (0.55) is not distinguishable from the international one (0.45). (With five seeds we had read the reverse;
+  ten seeds do not support that either.)
 - **The screen finds barely more pairs than chance.** The first correlation-matched null (size 4.67%) supported this; the
   corrected null (Section 3.3, size 3.15%) shows a mild test-level excess instead, located away from the cutoff the screen
   uses. The count of 192 (later 40) "confirmed" full-sample pairs it was compared with included same-company pairs and
@@ -400,11 +407,15 @@ synthetic check in `debug/_verify_*.py` that runs the method on data with a know
 (DECISIONS_2026-12-01 #8). The P2 null uses 199 declared draws. The strategy search's splits and embargo are in its
 pre-registration (`docs/PREREGISTRATION_STRATEGY_SEARCH_2026-09-27.md` and amendments).
 
-**Code changes between runs that are pooled.** The ten placebo seeds ran on four code states. Every change between them
-was proven not to alter a selection: the vectorized correlation prefilter recomputes any cell within 1e-9 of its
-threshold on the CPU (C-012), and the 2026-12-02 Tier 2/3 scheduling change (shared membership cache, derived pool
-chunk size) gives identical rows on synthetic data and on 5,000 real candidate pairs
-(`debug/_verify_rolling_eg_pool_speed.py`, `debug/_realcheck_rolling_eg_speed_20261202.py`).
+**Code changes between runs that are pooled.** The ten placebo seeds ran on several code states. Two changes were
+shown not to alter a selection: the vectorized correlation prefilter recomputes any cell within 1e-9 of its threshold
+on the CPU (C-012), and the 2026-12-02 Tier 2/3 scheduling change (shared membership cache, derived pool chunk size)
+gives identical rows on synthetic data and on 5,000 real candidate pairs (`debug/_verify_rolling_eg_pool_speed.py`,
+`debug/_realcheck_rolling_eg_speed_20261202.py`). Two changes between the batches do alter selection, at the pool stage
+only: pool cleaning now fails closed (a pair whose identity check cannot run, or a leg with no company identifier, is
+removed; 139d531b), and the placebo's US plants are given their own company identifiers so that rule does not remove
+them (fa8a7abd). These act on the pools, and so on recovery and pool counts, not on the Tier-3 windows the false share
+is computed from; recovery by batch is given in Section 3.2.
 
 **Lineage.** Each pipeline stage records a seed -- a hash of its code, inputs, parameters and upstream seeds -- in
 `output/lineage/` (`lineage.py`, `research/pipeline_stages.py`); a stage whose seed changed is stale and refuses to

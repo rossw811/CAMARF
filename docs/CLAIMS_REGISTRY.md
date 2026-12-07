@@ -398,7 +398,8 @@ The C-entries below are claims re-derived one by one on current data.
 ## C-011 — P2 share-class positive control: the yearly fixed-hedge test finds same-claim share classes above its placebo null (2026-12-01)
 - **Scope (2026-12-01 council, finding 3; re-derived):** validates the yearly fixed-slope ADF, not the screen as run (a
   2,520-bar two-direction EG at ~2e-5 that excludes same-company pairs). Not citable as "the screen's test is not
-  broken"; the screen's own validation is C-012's planted half-life-5 recovery (92 of 92 tested).
+  broken"; the screen's own validation is C-012's planted half-life-5 recovery (190 of 190 tested, ten seeds; 92 of 92
+  with five).
 - **Claim (pre-registered, docs/PREREGISTRATION_P2_SHARE_CLASS_2026-12-01.md, committed cb891c19 and pushed before any
   real statistic):** on the gated (both legs ADV >= $25M on Dec 31) same-claim share-class family, 2000-2024 (12 pairs,
   92 testable pair-years), the yearly fixed-hedge ADF (slope 1, constant, AIC lags) with BH 5% per year confirms
@@ -429,7 +430,7 @@ The C-entries below are claims re-derived one by one on current data.
   economically motivated pairs without such a mechanical bound.
 
 ## C-012 — E1 end-to-end placebo: what the screen can and cannot find, and how much of what it finds is false (2026-12-01)
-- **UPDATE 2026-12-07 -- ten seeds pooled (supersedes the five-seed figures below; review pending):**
+- **UPDATE 2026-12-07 -- ten seeds pooled (supersedes the five-seed figures below; reviewed 2026-12-07 QUALIFY, adopted):**
   `research/placebo_e1_pool_seeds.py --batch 20261024-20261028 20261029-20261102` (78465c1e; check
   debug/_verify_placebo_e1_pool_seeds.py 9/9; log logs/placebo_e1_pool_seeds_20261207.log on CachyOS; outputs
   output/research/placebo_e1_pooled_{seeds,summary,recovery}.parquet). The first batch reproduces every five-seed figure
@@ -440,13 +441,27 @@ The C-entries below are claims re-derived one by one on current data.
   - false share (mean, between-seed t 95%, 9 df): international 0.446 [0.344, 0.549]; mixed 0.182 [0.071, 0.293];
     US-gated 0.547 [0.360, 0.735]. Real tail rate vs the seeds' placebo rates at the cutoff: international and mixed
     above all 10; US 4.96e-4 vs 0.68-5.24e-4, one seed (20261026, batch 1) at or above -> Monte Carlo p = 2/11 = 0.18.
-  - Reading: on average the placebo rejects less than the real US screen (interval below 1), but the real US rate is
-    inside the null's range; ~half the US discoveries estimated false. "Indistinguishable" is replaced by this wording.
-  - Batches (code states differ by the vectorized prefilter's CPU recheck and the 12-02 Tier 2/3 scheduling change, both
-    shown not to alter a selection, paper Appendix D "Code changes between runs that are pooled"): international 0.360 vs 0.532 (Welch p 0.049, Mann-Whitney 0.056; ~0.15 over three arms), mixed 0.115 vs 0.249
-    (0.21), US 0.601 vs 0.494 (0.55). Windows tested per seed overlap (international 0.80-0.97 M in both). Pooled as
-    seed noise; disclosed in s3.2.
-- **Claim (descriptive):** on a placebo universe built from the real data with no long-run ties (E1 v2c, 5 seeds), plus
+  - Reading (after review, below): in ALL three arms the placebo rejects less than the real screen on average
+    (one-sample t of per-seed shares vs 1: international p 6.4e-7, mixed 4.4e-8, US 4.1e-4). US vs international,
+    paired by seed: difference 0.10, p 0.24 -- not distinguishable. With 10 seeds the smallest attainable Monte Carlo p
+    is 1/11 = 0.09, so the rank result (US 2/11, others 1/11) separates no arm. Not citable: "US indistinguishable from
+    the null", "the placebo matches the US rate", any US-vs-international contrast. The estimate counts windows, treats
+    every real window as null, and its interval covers seed variation only (not the real count's ~5% Poisson noise).
+  - Batches: international 0.360 vs 0.532 (Welch p 0.049, Mann-Whitney 0.056; ~0.15 over three arms; 5 vs 5, low power),
+    mixed 0.115 vs 0.249 (0.21), US 0.601 vs 0.494 (0.55). Code states differ by the prefilter CPU recheck and the 12-02
+    Tier 2/3 scheduling change (shown selection-identical) AND by two pool-stage changes that do alter selection: fail-
+    closed pool cleaning (139d531b) and US plants' own PERMCO (fa8a7abd). The scan does not read company ids, so those
+    act on pools (recovery, pool counts) only, not on the Tier-3 windows behind the false share. Recovery by batch (k1,
+    found | tested): HL5 92/92 vs 98/98; HL20 135/136 vs 129/129; HL60 21 vs 27 of 160; HL120 2 vs 0. Pooled; s3.2 and
+    App. D disclose both.
+  - **Review 2026-12-07 (adversarial-reviewer): QUALIFY.** Every figure re-derived (bootstrap US interval [0.40, 0.71]
+    vs t [0.36, 0.74]: the t interval is slightly conservative). Findings adopted after re-deriving each: (1) the US vs
+    international/mixed split was not supported -- wording replaced in the abstract, intro, s3.2, s4 and s6; (2) App. D
+    omitted the two pool-stage changes -- added; (3) five-seed values left in s3.4 ("92 of 92") and below -- fixed or
+    marked superseded; (4) abstract lacked the "treats every real window as null" caveat -- added; (5) "agree within
+    seed noise" overstated -- replaced.
+- **FIVE-SEED VERSION (2026-12-01; superseded by the update above -- figures kept for the record):**
+  **Claim (descriptive):** on a placebo universe built from the real data with no long-run ties (E1 v2c, 5 seeds), plus
   planted relationships, the production discovery pipeline (correlation prefilter, rolling 2,520-bar Engle-Granger,
   BH ~2e-5, liquidity and membership gates) (a) finds fast persistent relationships when they pass the prefilter
   (k1, found | tested: half-life 5 1.00, 20 0.99; whole pipeline 0.575 / 0.844, the losses at the prefilter, worse for
@@ -461,9 +476,10 @@ The C-entries below are claims re-derived one by one on current data.
   ~/CAMARF_e1_runs/v2c_seed<seed>/_e1_score_{recovery,false_share,placebo_rates,pool}.parquet; code
   research/placebo_discovery_e1.py (score() line ~560-621). Seeds ran on 27dd8651c (1-2), 1fcb50e34 (3), 8ac069709
   (4-5); only change sample_paths() split from build() (same RNG order).
-- **Status: REPLICATED with corrections** (independent review 2026-12-01 QUALIFY; every figure re-derived). Counts: 880
+- **Status: REPLICATED with corrections, ten seeds (review 2026-12-07 QUALIFY, adopted; see the update above).** The
+  five-seed counts that follow are superseded (now 1,760 plants, 9 df): Counts: 880
   plants (176 per seed: 128 persistent, 48 episodic), 703 tested, scored separately for the k1 and k2 pools -- never
-  "1,760". False-share intervals are between-seed (t, 4 df); the estimator treats every real window as null
+  "1,760" [five seeds]. False-share intervals are between-seed (t, 4 df [five seeds]); the estimator treats every real window as null
   (upper-bound style). **Real comparison run's code version -- checked 2026-12-01:** score() reads
   MAIN output/research/wrds_deep_history_episodic_scan_tier3_windows.parquet (chain l.51/60), written 2026-11-03 16:53
   by the A7 discovery (code fb8929e3) and not rewritten since (every seed scored 11-13..11-30). Discovery code changes
