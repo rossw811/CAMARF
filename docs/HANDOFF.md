@@ -1,3 +1,11 @@
+## 2026-12-07 13:25: ALL RUNS COMPLETE; nothing running on CachyOS ("Stop and save all scripts" found nothing to stop)
+- E1 seed extension finished 2026-12-07 00:41 (seed 20261102 "seed complete at a7ac51da5"; log
+  `logs/latest/latest_run_e1_v2c_ext_20261202.log`; outputs `~/CAMARF_e1_runs/v2c_seed20261102`). All 10 seeds now exist.
+- Capped-entry (edge_accounting_cap) chain finished 00:44 (`logs/edge_cap_eval_20261202.log`; lineage recorded).
+  First look: pit k1 2,300 trades / k2 229, all priced ok; capital-sim pit k2 Sharpe -0.09 (193 trades). Not yet reviewed.
+- **Do NOT relaunch the resume commands below** -- both chains are done. Next: pool the 10 placebo seeds (C-012),
+  write the capped-entry result into the draft and Appendix D, review both.
+
 ## 2026-12-05 11:27: EVERYTHING STOPPED at Ross's request ("Stop and save all scripts"); all scripts committed
 - CachyOS idle (verified). Seeds DONE: 20261029, 20261030, 20261031, 20261101 (~/CAMARF_e1_runs/v2c_seed*/research).
   Seed 20261102 (the last) stopped during discovery (stamp `20261102 a7ac51da`; worktree `episodic_scan.started.json`
