@@ -13,7 +13,7 @@ Every quantity is also reported per batch (the seeds of each launch), so a shift
 Seeds are found by globbing the run root, never listed by hand.
 
 Usage: python research/placebo_e1_pool_seeds.py [--root ~/CAMARF_e1_runs] [--batch 20261024-20261028 ...]
-Writes output/research/placebo_e1_pooled_{seeds,summary,recovery}.parquet
+Writes output/research/placebo_e1_pooled_{seeds,summary,recovery,tests}.parquet
 Check: debug/_verify_placebo_e1_pool_seeds.py
 """
 import argparse
@@ -93,6 +93,20 @@ def summarize(S: pd.DataFrame, batches: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def arm_tests(S: pd.DataFrame) -> pd.DataFrame:
+    """Review 2026-12-07: per arm, a one-sample t of the per-seed false shares against 1 (does the placebo reject less
+    often than the real screen on average?), and every pair of arms compared paired by seed (same placebo universe)."""
+    P = S.pivot(index="seed", columns="arm", values="false_share")
+    rows = [{"test": "one_sample_vs_1", "arm": a, "other": "", "diff": float(P[a].mean() - 1.0),
+             "p": float(stats.ttest_1samp(P[a], 1.0).pvalue)} for a in P.columns]
+    cols = list(P.columns)
+    for i, a in enumerate(cols):
+        for b in cols[i + 1:]:
+            rows.append({"test": "paired_by_seed", "arm": a, "other": b, "diff": float((P[a] - P[b]).mean()),
+                         "p": float(stats.ttest_rel(P[a], P[b]).pvalue)})
+    return pd.DataFrame(rows)
+
+
 def recovery(dirs: dict, batches: dict) -> pd.DataFrame:
     R = pd.concat([parquet_io.read_parquet(os.path.join(d, "_e1_score_recovery.parquet")).assign(seed=s)
                    for s, d in dirs.items()], ignore_index=True)
@@ -130,12 +144,14 @@ def main():
     S = per_seed(dirs)
     M = summarize(S, batches)
     R = recovery(dirs, batches)
-    for name, D in (("seeds", S), ("summary", M), ("recovery", R)):
+    A = arm_tests(S)
+    for name, D in (("seeds", S), ("summary", M), ("recovery", R), ("tests", A)):
         parquet_io.write_parquet_atomic(D, OUT.format(name))
     pd.set_option("display.width", 200)
     print(f"seeds ({len(dirs)}): {', '.join(dirs)}")
     print("\n== false share by seed\n" + S.pivot(index="seed", columns="arm", values="false_share").round(3).to_string())
     print("\n== summary\n" + M.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
+    print("\n== arm tests (all seeds)\n" + A.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
     show = R[(R["group"] == "all")]
     print("\n== recovery (all seeds)\n" + show.to_string(index=False))
 

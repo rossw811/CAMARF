@@ -69,6 +69,17 @@ try:
     check("3 batches split by hand", np.isclose(b1["false_share"], 0.3) and np.isclose(b2["false_share"], 0.6)
           and b2["n_seeds"] == 2 and not bool(b2["real_inside_range"]), f"({b1['false_share']}, {b2['false_share']})")
 
+    # 3b arm tests: one-sample vs 1 and paired-by-seed equal scipy by hand
+    root = os.path.join(tmp, "a2")
+    us, intl = [0.2, 0.4, 0.3, 0.9], [0.1, 0.5, 0.2, 0.6]
+    for i, s in enumerate(fsx):
+        make_seed(root, s, {"us": us[i], "international": intl[i]}, {"us": 0.004, "international": 0.002})
+    A = P.arm_tests(P.per_seed(P.seed_dirs(root))).set_index(["test", "arm"])
+    p1 = A.loc[("one_sample_vs_1", "us"), "p"]
+    pp = A.loc[("paired_by_seed", "international"), "p"]
+    check("3b arm tests equal scipy by hand", np.isclose(p1, stats.ttest_1samp(us, 1.0).pvalue)
+          and np.isclose(pp, stats.ttest_rel(intl, us).pvalue), f"(one-sample {p1:.4f}, paired {pp:.4f})")
+
     # 4 recovery
     root = os.path.join(tmp, "b")
     rec = pd.DataFrame([
