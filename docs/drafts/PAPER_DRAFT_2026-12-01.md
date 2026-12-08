@@ -32,8 +32,10 @@ cointegration variants add an Engle-Granger test to a distance ranking (Rad, Low
 returns after costs and fewer trading opportunities from 2009; Huck and Afawubo 2015 report high and stable returns for
 a cointegration method on the S&P 500; Do and Faff 2010, 2012, on declining profits). Farago and Hjalmarsson (2019)
 argue that true pairwise cointegration among ordinary stocks is rare and use share-class pairs as their contrast case;
-Clegg (2014) reports that the share of S&P 500 pairs passing a cointegration test each year is close to the test's
-nominal size [secondary source; full text not yet read]. None of these measures the detection power or the
+Clegg (2014), on S&P 500 constituents' daily returns for 2002-2012, reports that about 5% of pairs test as
+cointegrated in a given year, roughly the share expected by chance, and that of the pairs cointegrated in one year only
+about 5% are cointegrated the next [secondary source: CXO Advisory's summary of the SSRN working paper; full text, test
+level and sample not yet checked against the paper]. None of these measures the detection power or the
 false-discovery share of a screen as it is actually run.
 
 We do that for a screen run at scale -- rolling ten-year windows, Benjamini-Hochberg control, liquidity and membership
