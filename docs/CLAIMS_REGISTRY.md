@@ -317,13 +317,14 @@ The C-entries below are claims re-derived one by one on current data.
   Capital-sim pit same era: k1 -0.04 (667 of 2,299 taken), k2 -0.09 (192 of 228).
   **The falsification line below is met for the capped arm on BOTH clauses: k1's all-corrected cell is +0.06 > 0, and
   k2's P Shapley interval [-0.19, 0.80] includes 0.** Review 2026-12-07 (adversarial-reviewer) QUALIFY, adopted after
-  re-deriving (/tmp/rederive_cap.py on CachyOS): P-S joint bootstrap k1 [+0.20, +1.59] (ordering holds), k2
+  re-deriving (now committed: edge_accounting_cap_robustness.py, d92e6022; capital-sim figures from the eval log): P-S joint bootstrap k1 [+0.20, +1.59] (ordering holds), k2
   [-0.30, +0.82] (not established); +0.057 cell: 49 eod trades give +0.80 of +1.15 total return, without them +0.017,
   without MGM/PRU +0.014, without top 3 pairs -0.067; P k1 2.42 -> 1.46 (~40% smaller); capital-sim pit k1 -0.08 (own
   span) to -0.04 (same era), same dates, 2,300 vs 2,299 trades offered; the cap changes the trade set (pit k1 2,300 vs
   7,100), so capped S is not the uncapped S. Cap applied in both arms, all cells; same pools/spreads; seal intact. Stationary block
-  bootstrap with the module's own functions (span_table, joint_bootstrap_sharpes, Politis-White block; /tmp/cap_cell_ci.py
-  on CachyOS, not committed): k1 +0.057, 95% [-0.51, +0.61] (block 31; [-0.53, +0.59] at the headline block 16); k2
+  bootstrap with the module's own functions (span_table, joint_bootstrap_sharpes, Politis-White block;
+  `research/edge_accounting_cap_robustness.py`, d92e6022, check 5/5, output edge_accounting_cap_robustness.parquet, log
+  logs/edge_accounting_cap_robustness_20261207.log): k1 +0.057, 95% [-0.51, +0.61] (block 31; [-0.53, +0.59] at the headline block 16); k2
   -0.095 [-0.57, +0.30]. Zero within noise. Citable for the
   capped arm: "with entries capped at the stop, the corrected book is about zero (+0.06 / -0.09), not profitable; in k1
   the P&L basis still moves results most, by about 40% less; in k2 neither factor is distinguishable from zero". Not
@@ -448,7 +449,8 @@ The C-entries below are claims re-derived one by one on current data.
   - false share (mean, between-seed t 95%, 9 df): international 0.446 [0.344, 0.549]; mixed 0.182 [0.071, 0.293];
     US-gated 0.547 [0.360, 0.735]. Real tail rate vs the seeds' placebo rates at the cutoff: international and mixed
     above all 10; US 4.96e-4 vs 0.68-5.24e-4, one seed (20261026, batch 1) at or above -> Monte Carlo p = 2/11 = 0.18.
-  - Reading (after review, below): in ALL three arms the placebo rejects less than the real screen on average
+  - Reading (after review, below; tests from placebo_e1_pool_seeds.arm_tests, d92e6022, output
+    placebo_e1_pooled_tests.parquet): in ALL three arms the placebo rejects less than the real screen on average
     (one-sample t of per-seed shares vs 1: international p 6.4e-7, mixed 4.4e-8, US 4.1e-4). US vs international,
     paired by seed: difference 0.10, p 0.24 -- not distinguishable. With 10 seeds the smallest attainable Monte Carlo p
     is 1/11 = 0.09, so the rank result (US 2/11, others 1/11) separates no arm. Not citable: "US indistinguishable from
