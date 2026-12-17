@@ -210,22 +210,35 @@ The C-entries below are claims re-derived one by one on current data.
   **SUPERSEDED 2026-12-13 by the re-run below** (outputs kept in `output/research/_superseded_a6_20261025/`); the
   verdict is unchanged, readings (i)-(iii) are withdrawn.
 - **Amendment 6 re-run on the current pools and code (2026-12-13, CachyOS `debug/_tmp_chain_a6_rerun_20261213.sh`, code
-  9e0bf473; Ross 2026-12-13: "run the rerun"; INDEPENDENT REVIEW PENDING).** Same rule, grid, splits and criterion; inputs
+  9e0bf473; Ross 2026-12-13: "run the rerun"; REVIEWED 2026-12-17: verdict HOLDS, wording QUALIFIED -- corrections below adopted after re-derivation).** Same rule, grid, splits and criterion; inputs
   are the A8 pools (k1 797 / k2 69 pairs; the chain asserts the rebuilt dyn pools equal the A8 clean pools in pairs and
   eligible_from: True / True). Seal audit 0 live files with sealed rows before and during; 216 fresh trade files per
   pool (run 2,327 s); P&L status all `ok` (k1 680,240 rows, k2 59,302), 0 configs with an unrealizable_gap trade.
-  **Result: 0 of 8 cells pass** ("no robust signal found", both pools). Holdout capital-sim Sharpe / DSR (pool's 216) /
-  DSR at N = 2,592 / PBO of the dev-selected configuration: k1 0.5 -0.272 / 0.000 / 0.000 / 0.17; 0.6 -0.340 / 0.000 /
+  **Result: 0 of 8 cells pass** ("no robust signal found", both pools). Holdout capital-sim Sharpe / DSR at N = 432 (one pass,
+  both pools; across-trial variance from the pool's 216 configurations) / DSR at N = 2,592 / PBO of the dev-selected configuration: k1 0.5 -0.272 / 0.000 / 0.000 / 0.17; 0.6 -0.340 / 0.000 /
   0.000 / 0.13; 0.7 +0.349 / 0.000 / 0.000 / 0.22; 0.8 +0.400 / 0.000 / 0.000 / 0.005; k2 0.5 -0.614 / 0.010 / 0.003 /
   0.45; 0.6 +0.043 / 0.001 / 0.000 / 0.81; 0.7 -0.179 / 0.002 / 0.001 / 0.82; 0.8 +0.030 / 0.077 / 0.038 / 0.84.
-  N = 2,592 = A8 primary 1,728 + hlbc 432 + this arm 432; as in October, the DSR's across-trial variance is the pool's
-  216 configurations only. Positive-holdout share of trials (not a test): k1 23.6 / 31.9 / 27.8 / 50.9%, k2 42.1 /
+  N = 2,592 is a conservative mixed-unit count (A8 primary 1,728 rows = 216 x 2 pools x 4 splits, plus hlbc and this
+  arm at 432 per split); it is NOT all trials run on these pools (A7 also ran on them; >= 6,912 rows) -- DSR only falls
+  as N grows, so the verdict is unaffected. Positive-holdout share of trials (not a test): k1 23.6 / 31.9 / 27.8 / 50.9%, k2 42.1 /
   50.5 / 44.0 / 25.9% by split; overall 37.1% (641 of 1,728) vs the A8 primary arm 38.3% (662 of 1,728,
   `strategy_search/all_trials.parquet`). **Reading:** the October rise (67.5% vs 58.3%) and readings (i)-(iii) built on
-  it do not reproduce on the current inputs; the monthly rule makes no visible difference. Not re-derived on the new
-  run: the October removed-trade and SPY-correlation analyses (they described an effect that is now absent). Cosmetic:
-  `cscv_pbo` logs a divide-by-zero when the in-sample winner ranks first out of sample (rank = 1 -> logit +inf, which is
-  correctly counted as not overfit). Outputs `output/research/strategy_search/{pit_k1_dyn,pit_k2_dyn}/`,
+  it do not reproduce on the current inputs. The rule removes 24.4% of k1 and 35.3% of k2 trade rows (0 of 739,542 dyn
+  rows enter in an inactive month; 99.0% / 97.7% of dyn rows equal a primary trade) but has no consistent direction:
+  paired per-configuration holdout difference (dyn - primary), median by split, k1 +0.056 / +0.057 / +0.077 / -0.047,
+  k2 +0.022 / +0.108 / +0.028 / -0.220; dyn better in 52.0% of 1,728 trials; cell-level positive-share differences
+  -29.6 (k2 0.8) to +18.1 (k2 0.6) points. Dev-selected k1 0.7 / 0.8 holdouts +0.349 / +0.400 vs primary -0.214 / +0.018
+  (k1 0.8 PBO 0.005; fails on DSR only). Not re-tested on the new run: the October removed-trade and SPY-correlation
+  analyses. PBO: no divide-by-zero in this run (the warning seen was in a 2026-10-19 log); the reviewer's independent
+  CSCV recomputation reproduces all 8 PBOs with 0 infinite logits. Latent (not triggered): if every out-of-sample Sharpe
+  in a CSCV combination is NaN, `cscv_pbo` gives rank = 1 (logit +inf) and scores it "not overfit" -- it should be
+  skipped. Baseline checks (review): A8 pool fingerprints unchanged since Nov 12; no rule/pricing code changed between
+  b9e45ecc and 9e0bf473; matched trades price identically in both arms; latest dyn exit 2025-12-31 (seal 2026-01-01).
+  **Disclosed property of the registered rule (review side finding, re-derived):** in sparse folds the fold Sharpe is
+  degenerate -- a fold whose P&L falls on one exit day scores sqrt(252/n) regardless of size (e.g. 0.608760 =
+  sqrt(252/680) recurs 208 times among dyn fold scores); the selected k2 0.5 configuration has fold1 = fold2 = 0.60876
+  from 10 development trades, and the "fewer trades" tie-break favours the least-tested configuration. Affects how
+  early k2 cells read in every amendment; not 0 of 8. Outputs `output/research/strategy_search/{pit_k1_dyn,pit_k2_dyn}/`,
   `summary_dyn.parquet`, `all_trials_dyn.parquet`; stdout `output/research/_stdout_a6r_*.log`; chain log
   `logs/latest/latest_run_a6_rerun_20261213.log` (all on CachyOS).
 - **Amendment 7 result (2026-11-04, CachyOS, code fb8929e3 throughout; REPLICATED: an independent adversarial review

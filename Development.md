@@ -32063,3 +32063,13 @@ Not written at the time (rule 8 gap found 2026-12-13); each line points at the r
   Real run on CachyOS (logs/a8_delay_check_robustness_20261217.log): every registry/draft figure reproduced exactly.
 - **Sealed-test pre-registration finalized:** renamed to `docs/PREREGISTRATION_SEALED_TEST_2026-12-02.md`, status line only
   (no rule changed since 9dd2557c); draft s4 now cites it.
+- **A6 re-run independent review (adversarial-reviewer, 2026-12-17): verdict HOLDS, wording QUALIFIED.** Every number
+  re-derived; baseline, gate and seal checks pass. Adopted after my own re-derivation on CachyOS: (a) my "DSR (pool's
+  216)" label was wrong -- strategy_search.py uses n_trials = 2*len(grid) = 432; (b) "2,592 = all trials on these
+  pools" was wrong -- mixed units, A7 also ran on these pools; (c) "no visible difference" overstated -- paired medians
+  and -29.6..+18.1 point cell swings now reported, plus the k1 0.7/0.8 dev-selected holdouts; (d) MY ERROR: the
+  divide-by-zero note above was wrong on the facts -- the re-run's eval log has 0 such warnings (I had read the
+  2026-10-19 log), and "rank = 1 when the winner ranks first" is impossible (rank <= n/(n+1)); rank = 1 only when all
+  out-of-sample Sharpes are NaN, which would bias PBO down (latent, not triggered). (e) Side finding, disclosed in the
+  registry: degenerate fold Sharpes (sqrt(252/n)) in sparse folds drive some k2 selections. Draft s4.3 and registry
+  corrected. Not changed: cscv_pbo's latent NaN case (a code change to a registered statistic -> Ross's call).

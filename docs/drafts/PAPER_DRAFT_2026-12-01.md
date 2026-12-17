@@ -240,10 +240,13 @@ verdict, and the deflated Sharpe ratio counts the 432 trials of one pass, not al
 
 Re-deciding pool membership monthly rather than holding a pair from its entry date (Amendment 6) does not change the
 verdict. Re-run on the current code and pools (797 and 69 pairs, 2026-12-13), 0 of 8 cells pass; every deflated
-Sharpe ratio is at most 0.08 within the pool's 216 configurations and at most 0.04 against all 2,592 trials run on these
-pools [C-006]. The monthly rule also does not change how often a configuration ends positive in the holdout: 37.1% of
-its 1,728 trials against 38.3% for the primary arm. An earlier run of this sensitivity on older code and pools (759 and
-64 pairs, before the last three defect fixes) had suggested the monthly rule helped (67.5% positive); that reading did
+Sharpe ratio is at most 0.08 at the 432 trials of one pass and at most 0.04 at a conservative 2,592 [C-006]. The rule
+removes about a quarter (k1) to a third (k2) of trades but shows no consistent direction: 37.1% of its 1,728 trials end
+positive in the holdout against 38.3% for the primary arm, with cell-level differences from -30 to +18 points of
+opposite sign. Its dev-selected k1 configurations at splits 0.7 and 0.8 do better than the primary arm's (holdout
+Sharpe +0.35 and +0.40 against -0.21 and +0.02; at 0.8 the probability of backtest overfitting is 0.005), but fail on
+the deflated Sharpe ratio. An earlier run on older code and pools (759 and 64 pairs, before the last three defect
+fixes) had suggested the monthly rule helped (67.5% positive against 58.3% for the primary arm then); that reading did
 not survive the re-run and is withdrawn.
 
 **By discovery arm and before costs (descriptive, chosen after the result was known) [C-015].** Splitting the same

@@ -21,7 +21,8 @@
 - **A6 re-run (C-006) DONE 2026-12-13 15:26:** 0 of 8 cells pass on the A8 pools (797 / 69, asserted identical); max DSR
   0.077 (pool family) / 0.038 (N = 2,592). Positive-holdout share 37.1% vs the A8 primary arm's 38.3% -- the October
   67.5% rise does not reproduce; readings (i)-(iii) withdrawn. Draft s4.3, App. D and the registry updated. Independent
-  review pending (see Development.md "Session 2026-12-17").
+  review 2026-12-17: HOLDS, wording QUALIFIED, corrections adopted. Open for Ross: cscv_pbo latent all-NaN case (skip
+  vs current 'not overfit'); disclosure of degenerate sparse-fold Sharpes in the registered dev score.
 
 ## 2026-12-07 13:25: ALL RUNS COMPLETE; nothing running on CachyOS ("Stop and save all scripts" found nothing to stop)
 - E1 seed extension finished 2026-12-07 00:41 (seed 20261102 "seed complete at a7ac51da5"; log
