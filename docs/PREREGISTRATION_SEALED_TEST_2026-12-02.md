@@ -1,4 +1,8 @@
-# Sealed confirmatory test -- pre-registration (drafted 2026-12-02; both open choices decided by Ross 2026-12-03: (a), T = 3)
+# Sealed confirmatory test -- pre-registration (FINAL, committed 2026-12-17; drafted 2026-12-02; both open choices decided by Ross 2026-12-03: (a), T = 3)
+
+Finalized 2026-12-17 with no change to any rule: only this status line and the file name (was
+`PREREGISTRATION_SEALED_TEST_DRAFT_2026-12-02.md`) changed since Ross's 2026-12-03 decisions (9dd2557c). The commit that
+adds this line is the one the paper cites. Any later change is an amendment, logged here with its date and reason.
 
 Decision list 2026-12-01 #7 (Ross: "go with the recommendation"): one page, committed before the paper is sent, so the
 paper can cite the commit. Nothing in the sealed period has been read: daily rows from 2026-01-01 and intraday rows from

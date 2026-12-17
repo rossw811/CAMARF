@@ -630,7 +630,11 @@ The C-entries below are claims re-derived one by one on current data.
   Reading allowed: the mixed gain is not mainly a non-synchronous-close artifact; an artifact of up to about a
   quarter of it is not ruled out; in k1 the holdout net gain is ~0 after the delay at splits 0.7-0.8. Unmatched
   trades (51 k1 mixed, mean +449, mostly exiting late 2025) are excluded from both bases.
-- **Concentration (re-derived 2026-12-06 on matched trades):** without its top 5 pairs (KMX/GVKEY222379,
+- **Pair-clustered SEs and concentration from committed code (2026-12-17):** `research/a8_delay_check_robustness.py`
+  (26eb2d1d; synthetic check 8/8; CR1 pair-clustered SE, arm difference SE = sqrt(se1^2 + se2^2), top pairs by summed
+  same-day gross over matched trades) reproduces every hand-computed figure above and below exactly on CachyOS
+  (log logs/a8_delay_check_robustness_20261217.log; output/research/a8_delay_check_robustness.parquet).
+- **Concentration (re-derived 2026-12-06 on matched trades; from committed code 2026-12-17, line above):** without its top 5 pairs (KMX/GVKEY222379,
   PARA/GVKEY024578, BN/GVKEY020067, PII/GVKEY100846, OMC/GVKEY015782) k1 mixed averages -25 $/trade (n 4,050); k2
   without its top 3 (KMX, OMC, TT) -97 $/trade (n 402). "The mixed arm's gain" is a 3-5 pair result.
 - **Reproduce (CachyOS):** `python research/a8_by_arm_gross.py` (code 3b4d4e8a; stops unless the selected

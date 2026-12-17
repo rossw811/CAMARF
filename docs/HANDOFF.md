@@ -6,7 +6,7 @@
 - **Recovered 2026-12-13 chat (local transcript 1a7efede; no doc entry had been written).** Ross accepted the open list,
   asked for one-sentence claim candidates, citation checks, "run the rerun", publish on GitHub (Markdown), and a 100x
   optimization of the heavy scripts with a proof of the ceiling. Done that day: A6 re-run chain (9e0bf473) and the Clegg
-  (2014) cut (d7ab5250). Promised but NEVER STARTED (still open): (1) C-015 pair-clustered SE (+1.54 +- 7.34 $/trade) and
+  (2014) cut (d7ab5250). Promised but never started on 12-13 -- (1) and (2) DONE 2026-12-17, (3) open: (1) C-015 pair-clustered SE (+1.54 +- 7.34 $/trade) and
   "excl. top 5 pairs -25 $/trade" are hand-computed (12-06), not produced by `research/a8_delay_check.py`; (2) finalize
   `docs/PREREGISTRATION_SEALED_TEST_DRAFT_2026-12-02.md` (Ross decided 12-03) as a committed final file; (3) optimization:
   proposed definition of "proof" = per hot spot, measured time within ~2x of max(bytes / bandwidth, FLOPs / peak);
@@ -14,6 +14,10 @@
   paper numbers stay on the code that produced them. Open for Ross: claim sentence (candidates in the 12-13 chat, #1
   recommended; note Ross 2026-12-05: "you don't need my wording" -- Claude writes it from the evidence), and whether the
   lower-bound comparison is acceptable as the optimization "proof".
+- **DONE 2026-12-17:** (1) `research/a8_delay_check_robustness.py` (26eb2d1d, verify 8/8) reproduces every hand C-015
+  figure exactly on CachyOS (k1 mixed -4.19 +- 6.70, mixed-US-US +1.54 +- 7.34, k2 -18.33 +- 12.24, excl. top 5 k1
+  -25.17 n 4,050, excl. top 3 k2 -96.65 n 402); registry + App. D point at it. (2) Sealed-test pre-registration
+  finalized as `docs/PREREGISTRATION_SEALED_TEST_2026-12-02.md` (no rule changed); draft s4 cites it.
 - **A6 re-run (C-006) DONE 2026-12-13 15:26:** 0 of 8 cells pass on the A8 pools (797 / 69, asserted identical); max DSR
   0.077 (pool family) / 0.038 (N = 2,592). Positive-holdout share 37.1% vs the A8 primary arm's 38.3% -- the October
   67.5% rise does not reproduce; readings (i)-(iii) withdrawn. Draft s4.3, App. D and the registry updated. Independent

@@ -213,7 +213,9 @@ have no rejected window -- so with about 260 monthly looks the pool's false disc
 pool; the verdict reads "no signal under this pool rule".
 
 All evaluation ends on 2025-12-31. Data from 2026-01-01 onward are sealed at the data layer -- no live cache holds a
-sealed row, and the search drops any trade that touches one -- and are kept for a later confirmatory test. The holdouts
+sealed row, and the search drops any trade that touches one -- and are kept for a later confirmatory test, pre-registered before this paper was sent
+(`docs/PREREGISTRATION_SEALED_TEST_2026-12-02.md`: one configuration per pool selected on all development data, a
+descriptive look at T = 1 year and a single pass/fail test at T = 3 years). The holdouts
 in this section are therefore calendar splits of the development data, not the sealed period.
 
 ### 4.2 Result
@@ -441,6 +443,7 @@ synthetic check in `debug/_verify_*.py` that runs the method on data with a know
 | 4.3 monthly membership | C-006 (Amendment 6, re-run) | `bash debug/_tmp_chain_a6_rerun_20261213.sh` (`build_dynamic_pools.py`, `strategy_search.py run --fresh --arm dyn`, `eval --arm dyn --n-trials-combined 2592`) | 9e0bf473 | `strategy_search/{summary,all_trials}_dyn.parquet` |
 | 4.3 by arm, gross | C-015 | `a8_by_arm_gross.py` (stops unless it reproduces the Amendment 8 summary) | 3b4d4e8a | `a8_by_arm_gross_{selected,all}.parquet` |
 | 4.3 one-day delay | C-015 | `a8_delay_check.py` (stops unless it reproduces `a8_by_arm_gross_all`) | 79c8d37c | `a8_delay_check_{cells,trades}.parquet` |
+| 4.3 delay: clustered SEs, top pairs | C-015 | `a8_delay_check_robustness.py` (reads `a8_delay_check_trades`) | 26eb2d1d | `a8_delay_check_robustness.parquet` |
 | 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap`, then `edge_accounting_cap_robustness.py` | fb8929e3 (53e2e459, df678e1b); cap arm code 296fe1ac, run 2026-12-07 at bbf0e4dc (`logs/edge_cap_eval_20261202.log`); robustness d92e6022 | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet`, `edge_accounting_cap_robustness.parquet` |
 | 5 like for like | C-010 | `fullsample_gated_arm.py` | on the A7 outputs (fb8929e3) | `fullsample_gated_arm_{pairs,summary}.parquet` |
 | 3.3 test size | C-008 | `eg_null_calibration_montecarlo.py --tf 1h 1M 15m --n-pairs 400`; `--tf 1D --n-pairs 400` | 2ec0c521 (1D: 7ae0f551) | `eg_null_calibration_montecarlo.parquet` |

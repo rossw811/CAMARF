@@ -32055,3 +32055,11 @@ Not written at the time (rule 8 gap found 2026-12-13); each line points at the r
   logit +inf, correctly "not overfit"). The `logs/latest/latest_run_strategy_search_eval.log` on CachyOS is from
   2026-10-19 and is not this run's log (the eval writes `_stdout_a6r_search_eval_dyn.log`).
 - **Independent review:** dispatched after this entry (outcome appended below).
+- **C-015 numbers from committed code:** `research/a8_delay_check_robustness.py` + `debug/_verify_a8_delay_check_robustness.py`
+  (26eb2d1d). Reproduce-first: the check failed on import before the module existed, 8/8 after (one expected value in
+  my own check 5 was wrong -- -10 instead of -100/11 -- fixed in the test, the code was right). The estimator matching
+  the 12-06 hand figures was identified by trial on the real file before coding: CR1 pair-clustered SE (G/(G-1); CR0
+  gives 6.64 not 6.70), arm difference SE as independent arms, top pairs by summed same-day gross on matched trades.
+  Real run on CachyOS (logs/a8_delay_check_robustness_20261217.log): every registry/draft figure reproduced exactly.
+- **Sealed-test pre-registration finalized:** renamed to `docs/PREREGISTRATION_SEALED_TEST_2026-12-02.md`, status line only
+  (no rule changed since 9dd2557c); draft s4 now cites it.
