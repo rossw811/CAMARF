@@ -1,3 +1,24 @@
+## 2026-12-17: A6 re-run DONE (verdict holds, Oct "gate helps" reading withdrawn); 12-13 chat recovered; CachyOS LAN IP moved
+- **CachyOS address:** LAN IP is now `rw@10.0.5.207` (Surface 10.0.5.201, subnet 10.0.0.0/21 -- a /24 scan of 10.0.1.x
+  will not find it). LAN SSH worked 2026-12-17 despite the client-isolation note. Surface Tailscale was wedged
+  ("starting" / NoState, logged out, two tailscaled processes) and needs an admin `Restart-Service Tailscale`; CachyOS
+  itself had hung after 2026-12-13 15:26 and was power-cycled by Ross 2026-12-16 (watchdog still not armed).
+- **Recovered 2026-12-13 chat (local transcript 1a7efede; no doc entry had been written).** Ross accepted the open list,
+  asked for one-sentence claim candidates, citation checks, "run the rerun", publish on GitHub (Markdown), and a 100x
+  optimization of the heavy scripts with a proof of the ceiling. Done that day: A6 re-run chain (9e0bf473) and the Clegg
+  (2014) cut (d7ab5250). Promised but NEVER STARTED (still open): (1) C-015 pair-clustered SE (+1.54 +- 7.34 $/trade) and
+  "excl. top 5 pairs -25 $/trade" are hand-computed (12-06), not produced by `research/a8_delay_check.py`; (2) finalize
+  `docs/PREREGISTRATION_SEALED_TEST_DRAFT_2026-12-02.md` (Ross decided 12-03) as a committed final file; (3) optimization:
+  proposed definition of "proof" = per hot spot, measured time within ~2x of max(bytes / bandwidth, FLOPs / peak);
+  profile first (discovery Tier 3 EG, strategy search, edge accounting, E1 placebo), identical-decision verify tests,
+  paper numbers stay on the code that produced them. Open for Ross: claim sentence (candidates in the 12-13 chat, #1
+  recommended; note Ross 2026-12-05: "you don't need my wording" -- Claude writes it from the evidence), and whether the
+  lower-bound comparison is acceptable as the optimization "proof".
+- **A6 re-run (C-006) DONE 2026-12-13 15:26:** 0 of 8 cells pass on the A8 pools (797 / 69, asserted identical); max DSR
+  0.077 (pool family) / 0.038 (N = 2,592). Positive-holdout share 37.1% vs the A8 primary arm's 38.3% -- the October
+  67.5% rise does not reproduce; readings (i)-(iii) withdrawn. Draft s4.3, App. D and the registry updated. Independent
+  review pending (see Development.md "Session 2026-12-17").
+
 ## 2026-12-07 13:25: ALL RUNS COMPLETE; nothing running on CachyOS ("Stop and save all scripts" found nothing to stop)
 - E1 seed extension finished 2026-12-07 00:41 (seed 20261102 "seed complete at a7ac51da5"; log
   `logs/latest/latest_run_e1_v2c_ext_20261202.log`; outputs `~/CAMARF_e1_runs/v2c_seed20261102`). All 10 seeds now exist.

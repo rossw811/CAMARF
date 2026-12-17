@@ -237,9 +237,12 @@ verdict, and the deflated Sharpe ratio counts the 432 trials of one pass, not al
 ### 4.3 Sensitivity
 
 Re-deciding pool membership monthly rather than holding a pair from its entry date (Amendment 6) does not change the
-verdict: 0 of 8 cells pass, and every deflated Sharpe ratio is at most 0.07 with the combined family of 864 trials
-[C-006]. This sensitivity ran on an earlier version of the code and pools (759 and 64 pairs, before the last three
-defect fixes) and has not been repeated on the current ones.
+verdict. Re-run on the current code and pools (797 and 69 pairs, 2026-12-13), 0 of 8 cells pass; every deflated
+Sharpe ratio is at most 0.08 within the pool's 216 configurations and at most 0.04 against all 2,592 trials run on these
+pools [C-006]. The monthly rule also does not change how often a configuration ends positive in the holdout: 37.1% of
+its 1,728 trials against 38.3% for the primary arm. An earlier run of this sensitivity on older code and pools (759 and
+64 pairs, before the last three defect fixes) had suggested the monthly rule helped (67.5% positive); that reading did
+not survive the re-run and is withdrawn.
 
 **By discovery arm and before costs (descriptive, chosen after the result was known) [C-015].** Splitting the same
 holdout trades by arm, the US-US pairs -- the arm with the highest estimated false share (Section 3.2) -- lose before
@@ -435,6 +438,7 @@ synthetic check in `debug/_verify_*.py` that runs the method on data with a know
 | 3.3 matched null | C-013 | `eg_null_correlation_matched_n14.py` | b91ac129 | `eg_null_correlation_matched_n14_1D_v2{,_summary}.parquet` |
 | 3.4 share classes | C-011, C-014 | `p2_placebo_power.py --null-draws 199 --tests fixed_adf fixed_adf_schwert`; `p2_share_class_real.py`; `p2_screen.py` | 0abce740; 3db46911 | `p2_placebo_null_distribution.parquet`, `p2_real_{pairyears,summary}.parquet`, `p2_screen_{windows,pairs}.parquet` |
 | 4 pre-registered test | C-006 (Amendment 8) | `strategy_search.py run`, then `eval` | b9e45ecc | `strategy_search/summary{,_hlbc}.parquet` |
+| 4.3 monthly membership | C-006 (Amendment 6, re-run) | `bash debug/_tmp_chain_a6_rerun_20261213.sh` (`build_dynamic_pools.py`, `strategy_search.py run --fresh --arm dyn`, `eval --arm dyn --n-trials-combined 2592`) | 9e0bf473 | `strategy_search/{summary,all_trials}_dyn.parquet` |
 | 4.3 by arm, gross | C-015 | `a8_by_arm_gross.py` (stops unless it reproduces the Amendment 8 summary) | 3b4d4e8a | `a8_by_arm_gross_{selected,all}.parquet` |
 | 4.3 one-day delay | C-015 | `a8_delay_check.py` (stops unless it reproduces `a8_by_arm_gross_all`) | 79c8d37c | `a8_delay_check_{cells,trades}.parquet` |
 | 5 edge accounting | C-009 | `edge_accounting.py pools`, `spreads`, `run`, `eval`; capped-entry arm `run --entry-cap`, `eval --entry-cap`, then `edge_accounting_cap_robustness.py` | fb8929e3 (53e2e459, df678e1b); cap arm code 296fe1ac, run 2026-12-07 at bbf0e4dc (`logs/edge_cap_eval_20261202.log`); robustness d92e6022 | `edge_accounting_{k,shapley_k,capsim_k}{1,2}{,_cap}.parquet`, `edge_accounting_cap_robustness.parquet` |

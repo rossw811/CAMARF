@@ -207,6 +207,27 @@ The C-entries below are claims re-derived one by one on current data.
   eligible_from for all 823 pairs; the engine gate (backtest.py, inline) has no synthetic test of its own beyond
   `_verify_eligible_from_gate` check 5. Trades dropped by the P&L basis: 0 (all rows `ok`). Outputs `output/research/strategy_search/
   {pit_k1_dyn,pit_k2_dyn}/`, `summary_dyn.parquet`, `all_trials_dyn.parquet`, `trials_dyn.json`.
+  **SUPERSEDED 2026-12-13 by the re-run below** (outputs kept in `output/research/_superseded_a6_20261025/`); the
+  verdict is unchanged, readings (i)-(iii) are withdrawn.
+- **Amendment 6 re-run on the current pools and code (2026-12-13, CachyOS `debug/_tmp_chain_a6_rerun_20261213.sh`, code
+  9e0bf473; Ross 2026-12-13: "run the rerun"; INDEPENDENT REVIEW PENDING).** Same rule, grid, splits and criterion; inputs
+  are the A8 pools (k1 797 / k2 69 pairs; the chain asserts the rebuilt dyn pools equal the A8 clean pools in pairs and
+  eligible_from: True / True). Seal audit 0 live files with sealed rows before and during; 216 fresh trade files per
+  pool (run 2,327 s); P&L status all `ok` (k1 680,240 rows, k2 59,302), 0 configs with an unrealizable_gap trade.
+  **Result: 0 of 8 cells pass** ("no robust signal found", both pools). Holdout capital-sim Sharpe / DSR (pool's 216) /
+  DSR at N = 2,592 / PBO of the dev-selected configuration: k1 0.5 -0.272 / 0.000 / 0.000 / 0.17; 0.6 -0.340 / 0.000 /
+  0.000 / 0.13; 0.7 +0.349 / 0.000 / 0.000 / 0.22; 0.8 +0.400 / 0.000 / 0.000 / 0.005; k2 0.5 -0.614 / 0.010 / 0.003 /
+  0.45; 0.6 +0.043 / 0.001 / 0.000 / 0.81; 0.7 -0.179 / 0.002 / 0.001 / 0.82; 0.8 +0.030 / 0.077 / 0.038 / 0.84.
+  N = 2,592 = A8 primary 1,728 + hlbc 432 + this arm 432; as in October, the DSR's across-trial variance is the pool's
+  216 configurations only. Positive-holdout share of trials (not a test): k1 23.6 / 31.9 / 27.8 / 50.9%, k2 42.1 /
+  50.5 / 44.0 / 25.9% by split; overall 37.1% (641 of 1,728) vs the A8 primary arm 38.3% (662 of 1,728,
+  `strategy_search/all_trials.parquet`). **Reading:** the October rise (67.5% vs 58.3%) and readings (i)-(iii) built on
+  it do not reproduce on the current inputs; the monthly rule makes no visible difference. Not re-derived on the new
+  run: the October removed-trade and SPY-correlation analyses (they described an effect that is now absent). Cosmetic:
+  `cscv_pbo` logs a divide-by-zero when the in-sample winner ranks first out of sample (rank = 1 -> logit +inf, which is
+  correctly counted as not overfit). Outputs `output/research/strategy_search/{pit_k1_dyn,pit_k2_dyn}/`,
+  `summary_dyn.parquet`, `all_trials_dyn.parquet`; stdout `output/research/_stdout_a6r_*.log`; chain log
+  `logs/latest/latest_run_a6_rerun_20261213.log` (all on CachyOS).
 - **Amendment 7 result (2026-11-04, CachyOS, code fb8929e3 throughout; REPLICATED: an independent adversarial review
   re-derived every figure on CachyOS and broke none).** Re-run after BUG-D122 (the ADV gate read past NaN to a stale ADV)
   and BUG-D121 (commission); same grid, splits and criterion. **Result: 0 of 8 cells pass, same as Amendment 5.** Best cell
