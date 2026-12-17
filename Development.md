@@ -31994,3 +31994,64 @@ Ross: "keep going, send date is next friday" (= 2026-12-11; DECISIONS_2026-12-01
   already done"; nothing moved to backup. Edge-cap chain stayed queued (its 300 s poll missed the 10 s gap).
 - **C-015 review (QUALIFY) adopted;** appendices C-F drafted; parameter registry 23 constants registered, 14 backlog rows
   reclassified with recorded reasons, ceiling 291 -> 281, gate 10/10.
+
+### Sessions 2026-12-03 to 2026-12-07 (back-filled 2026-12-17 from HANDOFF entries, commits and the session transcript)
+Not written at the time (rule 8 gap found 2026-12-13); each line points at the record it was taken from.
+- **2026-12-03 (Ross's decisions):** drop Appendices A/B; sealed test (a) all-data selection, T = 3 (9dd2557c); trials.json
+  untracked; run the one-day-delayed check. **C-015 one-day-delayed execution check** built and run (research/a8_delay_check.py,
+  db9b77d4; verify 13/13; reproduction 15,552 rows vs a8_by_arm_gross_all, 0 differ). First reading: the mixed arm's gain
+  does not collapse (k1 per-trade gross change -4.2 +- 4.8). Stopped at Ross's request 14:42 (a7ac51da); seeds 20261029/30
+  done, 20261031 stopped in discovery and resumed later via the stop-anytime stamp.
+- **2026-12-04 review of the delay check (adversarial, QUALIFY) -> real defect fixed (79c8d37c):** home-market holiday rows
+  (carried-forward local close, zero volume) were taken as the "next close" for 253 of 9,034 k1 mixed foreign-leg prices.
+  Root cause: successor = next row, not next traded day. Fix: successors are days with volume > 0. Reproduce-first:
+  `_verify_a8_delay_check` 7a/7b fail on the old code, 16/16 pass on the new. Rerun (logs/a8_delay_check_20261204.log,
+  reproduction 0 of 15,552 differ); old outputs kept as *_v1_holidayrows.parquet. Corrected k1 mixed per-trade gross change
+  -4.19 (iid SE 4.84), k2 -12.58; k1 holdout mixed net medians 0.097/0.052/-0.019/-0.020.
+- **2026-12-05:** full stop at 11:27 (31413948); seeds 1-4 of the extension done. Ross's correction the same day: "you
+  don't need my wording. It's my project and you're trying to dictate it" -- claim sentences are to be written by Claude
+  from the evidence, not requested from Ross.
+- **2026-12-06 (bbf0e4dc):** C-015 and draft s4.3 written with the corrected delay check and the concentration caveat
+  (gain is a 3-5 pair result; excl. top 5 pairs k1 mixed -25 $/trade). The pair-clustered SE (+1.54 +- 7.34 on the
+  mixed-minus-US-US difference) and the top-pair exclusion were computed by hand from the review's method, on the v1
+  trades for the SE -- NOT by committed code (open item, see 2026-12-13).
+- **2026-12-07:** the 10th seed (20261102) and the capped-entry chain finished 00:41/00:44 (bd5b664d). Ten seeds pooled by
+  `research/placebo_e1_pool_seeds.py` (78465c1e, synthetic 9/9 then 10/10; first batch reproduces the 5-seed figures
+  exactly) -> C-012: no US-vs-international split; ~half of US and international confirmations could be null
+  (1d8da757; review QUALIFY adopted 4dada37b). Capped-entry arm -> C-009: k1 all-corrected +0.06 [-0.51, 0.61], k2 -0.09
+  (b0e06996; review QUALIFY adopted 32618294: k2 ordering not established, +0.06 fragile, P effect 40% smaller). Five
+  numbers first produced by scratch scripts were moved into committed, tested code (d92e6022:
+  `edge_accounting_cap_robustness.py` 5/5, pool-seeds 10/10) and reproduce exactly. Draft read-through (530ff43b).
+  Clegg (2014) reworded to its secondary source, incl. non-persistence (40462ab9).
+
+### Session 2026-12-13: paper finishing list; A6 re-run launched; Clegg cut (recovered 2026-12-17 from transcript 1a7efede)
+- Ross: accept the rest of the open list; brainstorm one-sentence claims; check citations; "run the rerun"; publish on
+  GitHub as Markdown; optimize the heavy scripts "100x", proving the ceiling where 100x is not reached.
+- **A6 re-run chain** written and launched on CachyOS 13:24 (9e0bf473): current A8 pools and code, October outputs kept in
+  `_superseded_a6_20261025/`, guards on seal, pool identity and 216 fresh files per pool. Result: Session 2026-12-17.
+- **Citations:** SSRN, HAL and FAU block automated fetches, full texts not read. Clegg (2014): the "~5% cointegrated per
+  year, about chance" sentence was not supported by anything readable and was cut; kept what CXO/search snippets support
+  (S&P 500 constituents as of Aug 2013 -- survivorship -- 2002-2012; year-to-next-year persistence 4.5-7.2% by test)
+  (d7ab5250). Huck & Afawubo (2015): the abstract supports the draft's sentence; sample period unchecked.
+- **Claim candidates** (four, #1 recommended; #3 "none of it trades profitably" overreaches given the mixed arm in s4.3;
+  only "which may be why" / "consistent with" links are supported -- nothing shows the false share causes the null).
+- **Optimization, pushback recorded:** 100x cannot be promised before profiling; "fastest possible" cannot be proven in
+  general. Proposed: per hot spot, lower bound = max(bytes / bandwidth, FLOPs / peak); within ~2x = at the ceiling,
+  otherwise the gap is the failed proof. Profiling deferred until CachyOS was free. Not started.
+- **Gap:** the chat ended right after saying it would do the three approved items (C-015 numbers from committed code,
+  these back-filled sessions, finalizing the sealed-test pre-registration); no tool call followed and nothing was
+  written. Found 2026-12-17.
+
+### Session 2026-12-17: lost-chat recovery; A6 re-run result
+- **Recovery:** the link Ross gave (session_01DybU37...) is the commit-trailer ID of the 10-27..12-07 session, which ended
+  clean (all pushed). The lost work was the 12-13 chat (above). CachyOS hung after 12-13 15:26; Ross power-cycled it.
+  Surface Tailscale wedged (NoState / logged out); reached CachyOS by LAN SSH at its new IP 10.0.5.207 (subnet /21).
+- **A6 re-run result (C-006, registry entry "Amendment 6 re-run"):** chain completed 15:26 on 12-13; rebuilt dyn pools equal
+  the A8 clean pools (797 / 69, pairs and eligible_from); 432 fresh backtests, all P&L `ok`. 0 of 8 cells pass; max DSR
+  0.077 (pool family) / 0.038 (N = 2,592). Real-data comparison done here: positive-holdout share of the 1,728 trials
+  37.1% (dyn) vs 38.3% (A8 primary `all_trials.parquet`) -- the October 67.5% vs 58.3% rise does not reproduce, so the
+  October readings (i)-(iii) (gate removes losing k1 trades; down-market dependence) are withdrawn rather than carried.
+  Draft s4.3 rewritten accordingly; App. D row added. Noted: `cscv_pbo` divide-by-zero warning is cosmetic (rank = 1 ->
+  logit +inf, correctly "not overfit"). The `logs/latest/latest_run_strategy_search_eval.log` on CachyOS is from
+  2026-10-19 and is not this run's log (the eval writes `_stdout_a6r_search_eval_dyn.log`).
+- **Independent review:** dispatched after this entry (outcome appended below).
