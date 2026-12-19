@@ -21,8 +21,11 @@
 - **A6 re-run (C-006) DONE 2026-12-13 15:26:** 0 of 8 cells pass on the A8 pools (797 / 69, asserted identical); max DSR
   0.077 (pool family) / 0.038 (N = 2,592). Positive-holdout share 37.1% vs the A8 primary arm's 38.3% -- the October
   67.5% rise does not reproduce; readings (i)-(iii) withdrawn. Draft s4.3, App. D and the registry updated. Independent
-  review 2026-12-17: HOLDS, wording QUALIFIED, corrections adopted. Open for Ross: cscv_pbo latent all-NaN case (skip
-  vs current 'not overfit'); disclosure of degenerate sparse-fold Sharpes in the registered dev score.
+  review 2026-12-17: HOLDS, wording QUALIFIED, corrections adopted. 2026-12-18 (Ross approved both): cscv_pbo all-NaN
+  OOS combinations skipped (b704fd3b, verify 15/16 -> 16/16); sparse-fold Sharpe disclosed in draft s7.
+  **NEXT when CachyOS is reachable:** run the prepared PBO check (all cited cells must reproduce exactly) -- script body
+  in Development.md "Session 2026-12-18"; re-derive the reviewer's primary-arm k2 0.5 sparse-fold example. CachyOS was
+  unreachable 2026-12-18: Surface moved to 192.168.0.114 (other network), Surface Tailscale still NoState.
 
 ## 2026-12-07 13:25: ALL RUNS COMPLETE; nothing running on CachyOS ("Stop and save all scripts" found nothing to stop)
 - E1 seed extension finished 2026-12-07 00:41 (seed 20261102 "seed complete at a7ac51da5"; log

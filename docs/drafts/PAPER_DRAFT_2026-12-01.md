@@ -388,6 +388,14 @@ half-life estimator was corrected. Trading results by US, international and mixe
 trading rule on the same pairs is not ruled out by these results; what is ruled out is that the pairs selected this way
 carry an edge that the registered rules can harvest.
 
+**The registered selection rule in sparse folds.** A development fold is scored by the Sharpe ratio of its daily P&L.
+When a configuration's P&L in a fold falls on a single exit day, that Sharpe is sign(x)·√(252/n) for a fold of n days,
+whatever the trade's size, so a fold with one winning trade can outscore a fold with many. Such values recur often in
+k2, where few pairs trade (for example 0.608760 = √(252/680) is the fold score in 208 of the Amendment 6 arm's fold
+cells), and the selected k2 configuration at split 0.5 has two such folds from 10 development trades. The registered
+tie-break (fewer trades) then favours the least-tested configuration. This does not change the verdict -- no cell
+passes -- but the early k2 selections say little about the configurations chosen. The rule was registered before any result and is reported as run, not repaired.
+
 **Data.** Licensed academic data only (WRDS CRSP and Compustat Global); the screen does not use the project's free
 sources. All series are total return; the international ones depend on the vendor's total-return factor, checked on
 real dividends for a sample of issuers, not for all 15,887. Results are computed on one machine's

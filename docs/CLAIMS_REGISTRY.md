@@ -231,14 +231,18 @@ The C-entries below are claims re-derived one by one on current data.
   (k1 0.8 PBO 0.005; fails on DSR only). Not re-tested on the new run: the October removed-trade and SPY-correlation
   analyses. PBO: no divide-by-zero in this run (the warning seen was in a 2026-10-19 log); the reviewer's independent
   CSCV recomputation reproduces all 8 PBOs with 0 infinite logits. Latent (not triggered): if every out-of-sample Sharpe
-  in a CSCV combination is NaN, `cscv_pbo` gives rank = 1 (logit +inf) and scores it "not overfit" -- it should be
-  skipped. Baseline checks (review): A8 pool fingerprints unchanged since Nov 12; no rule/pricing code changed between
+  in a CSCV combination is NaN, `cscv_pbo` gave rank = 1 (logit +inf) and scored it "not overfit". FIXED 2026-12-18
+  (b704fd3b, Ross approved): such combinations are skipped; verify 15/16 on the old code -> 16/16. Real-data check that
+  no cited PBO changes (A8 primary, hlbc, dyn): PENDING (CachyOS unreachable 2026-12-18). Unchanged and disclosed: a
+  winner with an undefined out-of-sample Sharpe while others are defined (no OOS trades) is ranked lowest (1 of 12,870
+  combinations in dyn k2 0.5). Baseline checks (review): A8 pool fingerprints unchanged since Nov 12; no rule/pricing code changed between
   b9e45ecc and 9e0bf473; matched trades price identically in both arms; latest dyn exit 2025-12-31 (seal 2026-01-01).
   **Disclosed property of the registered rule (review side finding, re-derived):** in sparse folds the fold Sharpe is
   degenerate -- a fold whose P&L falls on one exit day scores sqrt(252/n) regardless of size (e.g. 0.608760 =
   sqrt(252/680) recurs 208 times among dyn fold scores); the selected k2 0.5 configuration has fold1 = fold2 = 0.60876
   from 10 development trades, and the "fewer trades" tie-break favours the least-tested configuration. Affects how
-  early k2 cells read in every amendment; not 0 of 8. Outputs `output/research/strategy_search/{pit_k1_dyn,pit_k2_dyn}/`,
+  early k2 cells read in every amendment; not 0 of 8. In the paper's limitations since 2026-12-18 (Ross approved).
+  "Both arms" (primary k2 0.5 fold1 = fold2 = 0.60876 from 15 trades) is the reviewer's; re-derive on CachyOS. Outputs `output/research/strategy_search/{pit_k1_dyn,pit_k2_dyn}/`,
   `summary_dyn.parquet`, `all_trials_dyn.parquet`; stdout `output/research/_stdout_a6r_*.log`; chain log
   `logs/latest/latest_run_a6_rerun_20261213.log` (all on CachyOS).
 - **Amendment 7 result (2026-11-04, CachyOS, code fb8929e3 throughout; REPLICATED: an independent adversarial review
