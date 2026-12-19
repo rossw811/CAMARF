@@ -32083,7 +32083,7 @@ Not written at the time (rule 8 gap found 2026-12-13); each line points at the r
   tests 7/7, 10/10. Kept as is, disclosed: winner undefined OOS while others are defined -> ranked lowest. Real-data
   check NOT YET RUN (CachyOS unreachable): /tmp/pbo_check.py on CachyOS, per arm (a5, hlbc, dyn), rebuilds each cell's
   dev daily matrix exactly as eval_phase does and asserts PBO new == stored summary{,_hlbc,_dyn}.parquet; log
-  logs/pbo_nan_fix_check_20261218.log. Must be rewritten (it was never copied over).
+  logs/pbo_nan_fix_check_20261218.log. Committed as debug/_tmp_pbo_nan_fix_check_20261218.py (run per arm; exit 1 if any cell differs).
 - **Sparse-fold disclosure** added to draft s7 (Limitations): sign(x)*sqrt(252/n) for single-day fold P&L (algebra:
   mean x/n, sd |x|/sqrt(n)); 0.608760 = sqrt(252/680) recurs 208 times in the dyn arm's fold scores (re-derived
   2026-12-17); I cut my own clause "a degenerate score cannot pass the DSR" -- the DSR uses the whole dev series, so not
