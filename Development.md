@@ -32088,3 +32088,21 @@ Not written at the time (rule 8 gap found 2026-12-13); each line points at the r
   mean x/n, sd |x|/sqrt(n)); 0.608760 = sqrt(252/680) recurs 208 times in the dyn arm's fold scores (re-derived
   2026-12-17); I cut my own clause "a degenerate score cannot pass the DSR" -- the DSR uses the whole dev series, so not
   established.
+- **claude_review.py (Ross: use the claude-api skill "to review findings and summarize run logs").** One file, two
+  subcommands: `review <C-id> [--include path[:a-b] ...]` (registry section + citing draft paragraphs + named text
+  excerpts -> adversarial TEXT-LEVEL review, JSON-schema verdict HOLDS/QUALIFY/BREAKS per item, checks that need data
+  listed separately) and `summarize <log>` (status, key numbers with their lines, anomalies, next steps). claude-opus-5-5,
+  adaptive thinking (effort high / medium), streaming, server-side fallbacks ("default"). Dry run by default: prints
+  files, sha256 and a rough cost; `--send` calls the API and writes docs/reviews/claude_api/*.md + .json (sources'
+  sha256, model, usage, request id). Licensed-data guard: allow-listed text files only (no output/, caches, parquet/csv/
+  pickle, nothing outside the repo); a file with >= 20 date-indexed numeric rows is refused, not trimmed; files > 300 KB
+  need a line range (no silent truncation); refusal / max_tokens stops are errors, never parsed. Verify
+  debug/_verify_claude_review.py: failed on import before the module, then 16/16; dry runs on real files found a false
+  positive (timestamped per-pair statistic lines in two stats logs counted as data rows) -> root cause: the log
+  timestamp was read as a data date; fixed by ignoring a leading log timestamp while still catching a dated data row
+  after it (new checks 2c fail -> pass, 2d pass), 18/18; every logs/latest/*.log passes the dry run. Not yet run
+  against the API: no credentials on the Surface (no ANTHROPIC_API_KEY, no `ant`). The model sees only text, so its
+  reviews do not satisfy the real-data re-derivation step and are re-derived before adoption like any reviewer's.
+  Env: `anthropic` 2.23.0 installed into the trading env (new: httpx2, httpcore2, jiter, docstring_parser,
+  opentelemetry_api, truststore; idna upgraded); pyarrow untouched (it is 24.0.0 since 2026-06-10 -- CLAUDE.md's
+  "19.0.0" note is stale).
