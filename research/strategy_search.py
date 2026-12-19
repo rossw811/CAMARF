@@ -275,6 +275,11 @@ def cscv_pbo(M: np.ndarray, n_blocks: int = 16):
         if np.all(np.isnan(s_is)):
             continue
         n_star = int(np.nanargmax(s_is))
+        if np.all(np.isnan(s_os)):
+            # 2026-12-18 (A6 re-run review, Ross approved): no configuration has a defined out-of-sample Sharpe, so the
+            # combination carries no evidence; previously rank = 1/1 -> logit +inf -> scored "not overfit" (biases PBO
+            # down). Skipped, like an all-NaN in-sample half. Not triggered in any run checked (0 infinite logits).
+            continue
         rank = (np.sum(s_os[~np.isnan(s_os)] < s_os[n_star]) + 1) / (np.sum(~np.isnan(s_os)) + 1)
         logits.append(np.log(rank / (1 - rank)))
     logits = np.array(logits)

@@ -117,6 +117,22 @@ def main():
     real[:, 7] += 0.25  # one configuration with a genuine, persistent edge
     p_real, _ = cscv_pbo(real)
     check("pbo.genuine_edge_near_zero", p_real < 0.05, f"PBO={p_real:.3f}")
+    # 2026-12-18 (A6 re-run review): a combination whose out-of-sample half has NO configuration with a defined Sharpe
+    # (every column zero there) carries no evidence; it must be skipped, not scored "not overfit" via logit(+inf).
+    # Construction: the second half of the rows is all zero, so every combination drawing all 8 OOS blocks from it
+    # (exactly 1 of C(16, 8) = 12,870) has an all-NaN OOS half; IS winner is column 7 (edge in the first half). Its
+    # mirror (IS = the zero half) is all-NaN in sample and was already skipped, so 12,870 - 2 logits remain.
+    sparse = noise.copy()
+    sparse[sparse.shape[0] // 2:, :] = 0.0
+    sparse[: sparse.shape[0] // 2, 7] += 0.25
+    with np.errstate(divide="raise"):
+        try:
+            p_sp, lg = cscv_pbo(sparse)
+            raised = False
+        except FloatingPointError:
+            raised, lg, p_sp = True, np.array([np.inf]), np.nan
+    check("pbo.all_nan_oos_skipped", (not raised) and np.isfinite(lg).all() and len(lg) == 12870 - 2,
+          f"raised={raised} n_logits={len(lg)} inf={int(np.isinf(lg).sum())}")
     print()
     print(f"{len(PASS)}/{len(PASS) + len(FAIL)} checks passed")
     if FAIL:
